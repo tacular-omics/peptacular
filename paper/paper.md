@@ -54,7 +54,7 @@ Versioned JSON serialization preserves annotation structure and validates input 
 
 # Research impact statement
 
-Peptacular has been used outside its development group. Malsagova and colleagues used it to match theoretical b- and y-ions, including water and ammonia losses, when presenting peptide identifications from plasma proteomics in a study of exercise intensity [@malsagova-2026, Figure 4]. HUPO-PSI also lists Peptacular among Python implementations of ProForma [@proforma-2026]. Within the authors' software ecosystem, Spxtacular uses Peptacular's theoretical fragments in spectrum matching and scoring [@spxtacular-2026]. Peptacular has additionally been used by its developers to prepare figures for a proteomics textbook chapter [@garrett-2025].
+Peptacular has been used outside its development group. Malsagova and colleagues used it to match theoretical b- and y-ions, including water and ammonia losses, when presenting peptide identifications from plasma proteomics in a study of exercise intensity [@malsagova-2026, Figure 4]. HUPO-PSI also lists Peptacular among Python implementations of ProForma [@proforma-2026]. Within the authors' software ecosystem, Spxtacular uses Peptacular's theoretical fragments in spectrum matching and scoring [@spxtacular-2026].
 
 # Example Usage
 
