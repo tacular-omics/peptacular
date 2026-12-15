@@ -1,0 +1,190 @@
+{
+ "peptacular_version": "5.2.0",
+ "sequence": "[Acetyl]-MAS[Phospho]PEPTIDEKLM[Oxidation]NQWERGAVFTSHCK",
+ "residues": "MASPEPTIDEKLMNQWERGAVFTSHCK",
+ "mods": [
+  {
+   "index": -1,
+   "name": "Acetyl"
+  },
+  {
+   "index": 2,
+   "name": "Phospho"
+  },
+  {
+   "index": 12,
+   "name": "Oxidation"
+  }
+ ],
+ "mass": 3242.4236084451304,
+ "enzyme": "trypsin",
+ "charge": 2,
+ "peptides": [
+  {
+   "sequence": "[Acetyl]-MAS[Phospho]PEPTIDEK",
+   "start": 0,
+   "end": 11,
+   "mass": 1338.54145032633,
+   "mz": 670.2780016297861
+  },
+  {
+   "sequence": "LM[Oxidation]NQWER",
+   "start": 11,
+   "end": 18,
+   "mass": 991.45455076173,
+   "mz": 496.734551847486
+  },
+  {
+   "sequence": "GAVFTSHCK",
+   "start": 18,
+   "end": 27,
+   "mass": 948.44873672513,
+   "mz": 475.23164482918594
+  }
+ ],
+ "chosen": "[Acetyl]-MAS[Phospho]PEPTIDEK",
+ "chosen_residues": "MASPEPTIDEK",
+ "chosen_unmodified_mass": 1216.56455432633,
+ "envelope": [
+  {
+   "mass": 1338.5414498996702,
+   "abundance": 1.0
+  },
+  {
+   "mass": 1339.544383591459,
+   "abundance": 0.6441171098173771
+  },
+  {
+   "mass": 1340.5455335014442,
+   "abundance": 0.2982912889339181
+  },
+  {
+   "mass": 1341.5469611564336,
+   "abundance": 0.10270661447526001
+  },
+  {
+   "mass": 1342.5484537515817,
+   "abundance": 0.028975883972495193
+  },
+  {
+   "mass": 1343.5501114550989,
+   "abundance": 0.006931235026069309
+  },
+  {
+   "mass": 1344.5518759000151,
+   "abundance": 0.0014490315553014278
+  }
+ ],
+ "fragments": [
+  {
+   "ion": "b",
+   "position": 1,
+   "mz": 174.058326555121
+  },
+  {
+   "ion": "b",
+   "position": 2,
+   "mz": 245.09544034022102
+  },
+  {
+   "ion": "b",
+   "position": 3,
+   "mz": 412.093799744921
+  },
+  {
+   "ion": "b",
+   "position": 4,
+   "mz": 509.146563594521
+  },
+  {
+   "ion": "b",
+   "position": 5,
+   "mz": 638.1891566833211
+  },
+  {
+   "ion": "b",
+   "position": 6,
+   "mz": 735.2419205329211
+  },
+  {
+   "ion": "b",
+   "position": 7,
+   "mz": 836.2895990021211
+  },
+  {
+   "ion": "b",
+   "position": 8,
+   "mz": 949.3736629806211
+  },
+  {
+   "ion": "b",
+   "position": 9,
+   "mz": 1064.4006060049212
+  },
+  {
+   "ion": "b",
+   "position": 10,
+   "mz": 1193.4431990937212
+  },
+  {
+   "ion": "b",
+   "position": 11,
+   "mz": 1321.5381621089211
+  },
+  {
+   "ion": "y",
+   "position": 1,
+   "mz": 147.11280416585097
+  },
+  {
+   "ion": "y",
+   "position": 2,
+   "mz": 276.15539725465095
+  },
+  {
+   "ion": "y",
+   "position": 3,
+   "mz": 391.18234027895096
+  },
+  {
+   "ion": "y",
+   "position": 4,
+   "mz": 504.266404257451
+  },
+  {
+   "ion": "y",
+   "position": 5,
+   "mz": 605.3140827266511
+  },
+  {
+   "ion": "y",
+   "position": 6,
+   "mz": 702.3668465762511
+  },
+  {
+   "ion": "y",
+   "position": 7,
+   "mz": 831.4094396650511
+  },
+  {
+   "ion": "y",
+   "position": 8,
+   "mz": 928.462203514651
+  },
+  {
+   "ion": "y",
+   "position": 9,
+   "mz": 1095.460562919351
+  },
+  {
+   "ion": "y",
+   "position": 10,
+   "mz": 1166.4976767044511
+  },
+  {
+   "ion": "y",
+   "position": 11,
+   "mz": 1339.5487267929511
+  }
+ ]
+}

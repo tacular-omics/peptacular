@@ -24,7 +24,9 @@ bibliography: paper.bib
 ---
 # Summary
 
-Mass spectrometry identifies and characterizes proteins by measuring molecules and their fragments. Interpreting these measurements requires software that accounts for chemical modifications, charge states, and isotope composition [@angel-2012]. peptacular is a Python library for representing and analyzing peptide and protein sequences written in ProForma, the standard notation for modified sequences in proteomics. It supports sequence editing, mass and mass-to-charge ratio (m/z) determination, elemental composition, isotope envelopes, enzymatic digestion, theoretical fragmentation, and physicochemical properties. Every operation reads and returns the same annotation object, so a modification, charge, or isotope label written in the input is still present in the output. The chemical calculations operate on single peptide chains (\autoref{tab:notation}).
+Mass spectrometry identifies and characterizes proteins by measuring molecules and their fragments. Interpreting these measurements requires software that accounts for chemical modifications, charge states, and isotope composition [@angel-2012]. peptacular is a Python library for representing and analyzing peptide and protein sequences written in ProForma, the standard notation for modified sequences in proteomics. It supports sequence editing, mass and mass-to-charge ratio (m/z) determination, elemental composition, isotope envelopes, enzymatic digestion, theoretical fragmentation, and physicochemical properties. Every operation reads and returns the same annotation object, so a modification, charge, or isotope label written in the input is still present in the output (\autoref{fig:workflow}). The chemical calculations operate on single peptide chains.
+
+![One ProForma string followed through peptacular. Each panel is headed by the call that produced it: the parsed annotation with its three modifications, the tryptic peptides with their modifications and masses, the mass and m/z of the first peptide, its isotope envelope, and its b and y fragment ions. Every number was computed with peptacular 5.2.0 by `paper/figure/compute.py`.\label{fig:workflow}](figures/workflow.png)
 
 # Statement of need
 
@@ -73,52 +75,9 @@ pt.mz(peptides, charge=2)  # [465.2086, 195.1265, 225.6227]
 
 # Notation support and operation limits
 
-| S | Feature                    | Example                                      | § [Level] |
-| - | -------------------------- | -------------------------------------------- | ----------- |
-| Y | Amino acids (+UO)          | `AAHCFKUOT`                                  | 6.1 [1]     |
-| Y | Unimod names               | `PEM[Oxidation]AT`                           | 6.2.1 [1]   |
-| Y | PSI-MOD names              | `PEM[monohydroxylated residue]AT`            | 6.2.1 [1]   |
-| Y | Unimod numbers             | `PEM[UNIMOD:35]AT`                           | 6.2.2 [1]   |
-| Y | PSI-MOD numbers            | `PEM[MOD:00425]AT`                           | 6.2.2 [1]   |
-| Y | Delta masses               | `PEM[+15.995]AT`                             | 6.2.3 [1]   |
-| Y | N-terminal modifications   | `[Carbamyl]-QPEPTIDE`                        | 6.3 [1]    |
-| Y | C-terminal modifications   | `PEPTIDEG-[Methyl]`                          | 6.3 [1]     |
-| Y | Labile modifications       | `{Glycan:Hex}EM[U:Oxidation]EV`              | 6.4 [1]     |
-| Y | Multiple modifications     | `MPGNW[Oxidation][Carboxymethyl]PESQE`       | 6.5 [1]     |
-| Y | Information tags           | `ELV[INFO:AnyString]IS`                      | 6.6 [1]     |
-| Y | Ambiguous amino acids      | `BZJX`                                       | 7.1  [2]    |
-| Y | Prefixed delta masses      | `PEM[U:+15.995]AT`                           | 7.2  [2]    |
-| Y | Mass gap                   | `PEX[+147.035]AT`                            | 7.3  [2]    |
-| Y | Formulas                   | `PEM[Formula:O]AT`, `PEM[Formula:[17O1]]AT`  | 7.4  [2]    |
-| Y | Mass with interpretation   | `PEM[+15.995|Oxidation]AT`                   | 7.5  [2]    |
-| Y | Unknown mod position       | `[Oxidation]?PEMAT`                          | 7.6.1  [2]  |
-| Y | Set of positions           | `PEP[Oxidation#1]M[#1]AT`                    | 7.6.2  [2]  |
-| Y | Range of positions         | `PRT(ESFRMS)[+19.0523]ISK`                   | 7.6.3  [2]  |
-| Y | Position scores            | `PEP[Oxidation#1(0.95)]M[#1(0.05)]AT`        | 7.6.4  [2]  |
-| Y | Range position scores      | `(PEP)[Oxidation#1(0.95)]M[#1(0.05)]AT`      | 7.6.5  [2]  |
-| Y | Amino acid ambiguity       | `(?VCH)AT`                                   | 7.7  [2]    |
-| Y | Modification prefixes      | `PEPM[U:Oxidation]AS[M:O-phospho-L-serine]`  | 7.8  [2]    |
-| Y | Labile locations           | `{Phospho#g1}EMEVS[#g1]`                    | 7.9 [2]    |
-| Y | RESID modifications        | `EM[R:L-methionine sulfone]EM[RESID:AA0251]` | 8.1 [T]     |
-| Y | Names                      | `(>Heavy chain)EVQLVESG`                     | 8.2 [T]     |
-| Y | XL-MOD modifications       | `EVTK[X:DSS]LEK[XLMOD:02001]SEFD`     | 9.1 [X]     |
-| N | Cross-linkers (intrachain) | `EVTK[X:DSS#XL1]LEK[#XL1]SEFD`               | 9.2.1 [X]   |
-| N | Cross-linkers (interchain) | `EVTK[X:DSS#XL1]L//EK[#XL1]SEFD`             | 9.2.2 [X]   |
-| N | Branches                   | `ED[MOD:00093#BRANCH]//D[#BRANCH]ATR`        | 9.3 [X]     |
-| Y | GNO modifications          | `NEEYN[GNO:G59626AS]K`                       | 10.1 [G]    |
-| Y | Glycan compositions        | `NEEYN[Glycan:Hex5HexNAc4NeuAc1]K`           | 10.2 [G]    |
-| Y | Mixed glycan components    | `N[Glycan:Hex{H2O}{+204.068}]K`             | 10.2 [G]   |
-| Y | Charged formulas           | `SEQUEN[Formula:Zn1:z+2]CE`                  | 11.1 [3]    |
-| P | Controlling placement      | `PTI(MERMERME)[+32|Position:E]PTIDE`         | 11.2 [3]    |
-| Y | Global isotope             | `<13C>PEPTIDE`                                | 11.3.1 [3]  |
-| Y | Fixed modifications        | `<[Oxidation]@M>ATPEMILTCMGCLK`              | 11.3.2 [3]  |
-| Y | Chimeric spectra           | `NEEYN+SEQUEN`                               | 11.4 [3]    |
-| Y | Charges                    | `SEQUEN/2`, `SEQUEN/[Na:z+1,H:z+1]`          | 11.5 [3]    |
-| Y | Ion notation               | `SEQUEN-[b-type-ion]`                        | 11.6 [3]    |
+peptacular parses, validates, and serializes the notation of ProForma 2.1 [@proforma-2026] at levels 1, 2, and 3 and in the top-down and glycan extensions. The documentation lists every feature of the specification with an example and its status (<https://peptacular.readthedocs.io/en/latest/proforma_compliance.html>). Two limits apply to the notation itself. Placement constraints on a modification are preserved but not applied. Cross-linked and branched peptidoforms are out of scope: inter-chain strings are not parsed, and an intra-chain cross-link parses and returns a precursor mass with the cross-linker counted once but refuses composition and fragmentation. The component classes and the JSON schema define multi-chain structures, but no function parses or analyzes them.
 
-Table: Representative ProForma 2.1 notation support against the final specification [@proforma-2026]. In column S, Y marks notation that parses, validates, and serializes unchanged, P marks an annotation that is preserved without its placement constraint being applied, and N marks cross-link and branch notation, which the analysis functions do not support. Levels 1, 2, and 3 follow the specification, with top-down (T), cross-linking (X), and glycan (G) extensions. \label{tab:notation}
-
-Notation support does not imply that every operation is available for every sequence. The mass-ambiguous residues B and Z and a bare X have no mass, although X followed by a mass gap does. Delta-mass tags and bare-mass glycan components have no elemental composition. Modifications of unknown position and ambiguous ranges prevent fragmentation until a localization is chosen. Labile modifications contribute to precursor mass and are omitted from fragment ions. Chimeric assignments are parsed into one annotation per peptidoform through `parse_chimeric()`. Cross-linked and branched peptidoforms are out of scope. Inter-chain strings are not parsed, and an intra-chain cross-link parses and returns a precursor mass with the cross-linker counted once but refuses composition and fragmentation. The component classes and the JSON schema define multi-chain structures, but no function parses or analyzes them. The documentation lists the limits of each operation.
+Notation support does not imply that every operation is available for every sequence. The mass-ambiguous residues B and Z and a bare X have no mass, although X followed by a mass gap does. Delta-mass tags and bare-mass glycan components have no elemental composition. Modifications of unknown position and ambiguous ranges prevent fragmentation until a localization is chosen. Labile modifications contribute to precursor mass and are omitted from fragment ions. Chimeric assignments are parsed into one annotation per peptidoform through `parse_chimeric()`.
 
 # Research impact statement
 

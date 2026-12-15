@@ -83,6 +83,45 @@ docs-open:
     just docs
     python -c "import webbrowser; webbrowser.open('file://{{justfile_directory()}}/docs/_build/html/index.html')"
 
+# Fetch the two fonts the workflow figure is set in. Both are SIL OFL and are downloaded
+# from a pinned release rather than committed; the checksums are the releases' own zips,
+# so a changed file stops the build instead of restyling the figure.
+paper-fonts:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd paper/figure
+    mkdir -p fonts
+    fetch() {
+        url="$1"; zip="fonts/$2"; want="$3"; dest="fonts/$4"
+        if [ ! -f "$zip" ]; then
+            curl -sSLf -o "$zip" "$url"
+        fi
+        got="$(sha256sum "$zip" | cut -d' ' -f1)"
+        if [ "$got" != "$want" ]; then
+            echo "$zip: sha256 $got, expected $want" >&2
+            exit 1
+        fi
+        rm -rf "$dest"
+        unzip -q "$zip" -d "$dest"
+    }
+    fetch https://github.com/rsms/inter/releases/download/v4.0/Inter-4.0.zip \
+        inter.zip ff970a5d4561a04f102a7cb781adbd6ac4e9b6c460914c7a101f15acb7f7d1a4 i
+    fetch https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip \
+        jbm.zip 6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf j
+
+# Recompute the numbers in the workflow figure with the released version the paper
+# describes, and cache them in paper/figure/data/stages.json. paper-figure never touches them.
+paper-data version="5.2.0":
+    uv run --isolated --no-project --with peptacular=={{version}} python paper/figure/compute.py paper/figure/data
+
+# Draw the workflow figure (Figure 1) from the cached numbers in paper/figure/data
+paper-figure: paper-fonts
+    uv run --isolated --no-project --with matplotlib python paper/figure/draw.py paper/figures/workflow
+
+# Count manuscript words the way the JOSS toolchain's pandoc reads them
+paper-wordcount:
+    @docker run --rm --volume {{justfile_directory()}}/paper:/data --user `id -u`:`id -g` --entrypoint pandoc openjournals/inara paper.md --from markdown --to plain | wc -w
+
 # Build paper with Docker
 paper:
     docker run --rm \

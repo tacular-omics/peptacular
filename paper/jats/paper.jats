@@ -91,9 +91,19 @@ a Creative Commons Attribution 4.0 International License (CC BY
   theoretical fragmentation, and physicochemical properties. Every
   operation reads and returns the same annotation object, so a
   modification, charge, or isotope label written in the input is still
-  present in the output. The chemical calculations operate on single
-  peptide chains
-  (<xref alt="Table 1" rid="tabU003Anotation">Table 1</xref>).</p>
+  present in the output
+  (<xref alt="[fig:workflow]" rid="figU003Aworkflow">[fig:workflow]</xref>).
+  The chemical calculations operate on single peptide chains.</p>
+  <fig>
+    <caption><p>One ProForma string followed through peptacular. Each
+    panel is headed by the call that produced it: the parsed annotation
+    with its three modifications, the tryptic peptides with their
+    modifications and masses, the mass and m/z of the first peptide, its
+    isotope envelope, and its b and y fragment ions. Every number was
+    computed with peptacular 5.2.0 by
+    <monospace>paper/figure/compute.py</monospace>.<styled-content id="figU003Aworkflow"></styled-content></p></caption>
+    <graphic mimetype="image" mime-subtype="png" xlink:href="workflow.png" />
+  </fig>
 </sec>
 <sec id="statement-of-need">
   <title>Statement of need</title>
@@ -264,281 +274,20 @@ pt.mz(peptides, charge=2)  # [465.2086, 195.1265, 225.6227]</code>
 </sec>
 <sec id="notation-support-and-operation-limits">
   <title>Notation support and operation limits</title>
-  <table-wrap>
-    <caption>
-      <p>Representative ProForma 2.1 notation support against the final
-      specification
-      (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
-      Proteomics Standards Initiative, 2026</xref>). In column S, Y
-      marks notation that parses, validates, and serializes unchanged, P
-      marks an annotation that is preserved without its placement
-      constraint being applied, and N marks cross-link and branch
-      notation, which the analysis functions do not support. Levels 1,
-      2, and 3 follow the specification, with top-down (T),
-      cross-linking (X), and glycan (G) extensions.
-      <styled-content id="tabU003Anotation"></styled-content></p>
-    </caption>
-    <table>
-      <colgroup>
-        <col width="1%" />
-        <col width="32%" />
-        <col width="54%" />
-        <col width="13%" />
-      </colgroup>
-      <thead>
-        <tr>
-          <th>S</th>
-          <th>Feature</th>
-          <th>Example</th>
-          <th>§ [Level]</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Y</td>
-          <td>Amino acids (+UO)</td>
-          <td><monospace>AAHCFKUOT</monospace></td>
-          <td>6.1 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Unimod names</td>
-          <td><monospace>PEM[Oxidation]AT</monospace></td>
-          <td>6.2.1 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>PSI-MOD names</td>
-          <td><monospace>PEM[monohydroxylated residue]AT</monospace></td>
-          <td>6.2.1 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Unimod numbers</td>
-          <td><monospace>PEM[UNIMOD:35]AT</monospace></td>
-          <td>6.2.2 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>PSI-MOD numbers</td>
-          <td><monospace>PEM[MOD:00425]AT</monospace></td>
-          <td>6.2.2 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Delta masses</td>
-          <td><monospace>PEM[+15.995]AT</monospace></td>
-          <td>6.2.3 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>N-terminal modifications</td>
-          <td><monospace>[Carbamyl]-QPEPTIDE</monospace></td>
-          <td>6.3 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>C-terminal modifications</td>
-          <td><monospace>PEPTIDEG-[Methyl]</monospace></td>
-          <td>6.3 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Labile modifications</td>
-          <td><monospace>{Glycan:Hex}EM[U:Oxidation]EV</monospace></td>
-          <td>6.4 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Multiple modifications</td>
-          <td><monospace>MPGNW[Oxidation][Carboxymethyl]PESQE</monospace></td>
-          <td>6.5 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Information tags</td>
-          <td><monospace>ELV[INFO:AnyString]IS</monospace></td>
-          <td>6.6 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Ambiguous amino acids</td>
-          <td><monospace>BZJX</monospace></td>
-          <td>7.1 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Prefixed delta masses</td>
-          <td><monospace>PEM[U:+15.995]AT</monospace></td>
-          <td>7.2 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Mass gap</td>
-          <td><monospace>PEX[+147.035]AT</monospace></td>
-          <td>7.3 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Formulas</td>
-          <td><monospace>PEM[Formula:O]AT</monospace>,
-          <monospace>PEM[Formula:[17O1]]AT</monospace></td>
-          <td>7.4 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Mass with interpretation</td>
-          <td><monospace>PEM[+15.995|Oxidation]AT</monospace></td>
-          <td>7.5 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Unknown mod position</td>
-          <td><monospace>[Oxidation]?PEMAT</monospace></td>
-          <td>7.6.1 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Set of positions</td>
-          <td><monospace>PEP[Oxidation#1]M[#1]AT</monospace></td>
-          <td>7.6.2 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Range of positions</td>
-          <td><monospace>PRT(ESFRMS)[+19.0523]ISK</monospace></td>
-          <td>7.6.3 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Position scores</td>
-          <td><monospace>PEP[Oxidation#1(0.95)]M[#1(0.05)]AT</monospace></td>
-          <td>7.6.4 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Range position scores</td>
-          <td><monospace>(PEP)[Oxidation#1(0.95)]M[#1(0.05)]AT</monospace></td>
-          <td>7.6.5 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Amino acid ambiguity</td>
-          <td><monospace>(?VCH)AT</monospace></td>
-          <td>7.7 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Modification prefixes</td>
-          <td><monospace>PEPM[U:Oxidation]AS[M:O-phospho-L-serine]</monospace></td>
-          <td>7.8 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Labile locations</td>
-          <td><monospace>{Phospho#g1}EMEVS[#g1]</monospace></td>
-          <td>7.9 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>RESID modifications</td>
-          <td><monospace>EM[R:L-methionine sulfone]EM[RESID:AA0251]</monospace></td>
-          <td>8.1 [T]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Names</td>
-          <td><monospace>(&gt;Heavy chain)EVQLVESG</monospace></td>
-          <td>8.2 [T]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>XL-MOD modifications</td>
-          <td><monospace>EVTK[X:DSS]LEK[XLMOD:02001]SEFD</monospace></td>
-          <td>9.1 [X]</td>
-        </tr>
-        <tr>
-          <td>N</td>
-          <td>Cross-linkers (intrachain)</td>
-          <td><monospace>EVTK[X:DSS#XL1]LEK[#XL1]SEFD</monospace></td>
-          <td>9.2.1 [X]</td>
-        </tr>
-        <tr>
-          <td>N</td>
-          <td>Cross-linkers (interchain)</td>
-          <td><monospace>EVTK[X:DSS#XL1]L//EK[#XL1]SEFD</monospace></td>
-          <td>9.2.2 [X]</td>
-        </tr>
-        <tr>
-          <td>N</td>
-          <td>Branches</td>
-          <td><monospace>ED[MOD:00093#BRANCH]//D[#BRANCH]ATR</monospace></td>
-          <td>9.3 [X]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>GNO modifications</td>
-          <td><monospace>NEEYN[GNO:G59626AS]K</monospace></td>
-          <td>10.1 [G]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Glycan compositions</td>
-          <td><monospace>NEEYN[Glycan:Hex5HexNAc4NeuAc1]K</monospace></td>
-          <td>10.2 [G]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Mixed glycan components</td>
-          <td><monospace>N[Glycan:Hex{H2O}{+204.068}]K</monospace></td>
-          <td>10.2 [G]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Charged formulas</td>
-          <td><monospace>SEQUEN[Formula:Zn1:z+2]CE</monospace></td>
-          <td>11.1 [3]</td>
-        </tr>
-        <tr>
-          <td>P</td>
-          <td>Controlling placement</td>
-          <td><monospace>PTI(MERMERME)[+32|Position:E]PTIDE</monospace></td>
-          <td>11.2 [3]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Global isotope</td>
-          <td><monospace>&lt;13C&gt;PEPTIDE</monospace></td>
-          <td>11.3.1 [3]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Fixed modifications</td>
-          <td><monospace>&lt;[Oxidation]@M&gt;ATPEMILTCMGCLK</monospace></td>
-          <td>11.3.2 [3]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Chimeric spectra</td>
-          <td><monospace>NEEYN+SEQUEN</monospace></td>
-          <td>11.4 [3]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Charges</td>
-          <td><monospace>SEQUEN/2</monospace>,
-          <monospace>SEQUEN/[Na:z+1,H:z+1]</monospace></td>
-          <td>11.5 [3]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Ion notation</td>
-          <td><monospace>SEQUEN-[b-type-ion]</monospace></td>
-          <td>11.6 [3]</td>
-        </tr>
-      </tbody>
-    </table>
-  </table-wrap>
+  <p>peptacular parses, validates, and serializes the notation of
+  ProForma 2.1
+  (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
+  Proteomics Standards Initiative, 2026</xref>) at levels 1, 2, and 3
+  and in the top-down and glycan extensions. The documentation lists
+  every feature of the specification with an example and its status
+  (<ext-link ext-link-type="uri" xlink:href="https://peptacular.readthedocs.io/en/latest/proforma_compliance.html">https://peptacular.readthedocs.io/en/latest/proforma_compliance.html</ext-link>).
+  Two limits apply to the notation itself. Placement constraints on a
+  modification are preserved but not applied. Cross-linked and branched
+  peptidoforms are out of scope: inter-chain strings are not parsed, and
+  an intra-chain cross-link parses and returns a precursor mass with the
+  cross-linker counted once but refuses composition and fragmentation.
+  The component classes and the JSON schema define multi-chain
+  structures, but no function parses or analyzes them.</p>
   <p>Notation support does not imply that every operation is available
   for every sequence. The mass-ambiguous residues B and Z and a bare X
   have no mass, although X followed by a mass gap does. Delta-mass tags
@@ -547,13 +296,7 @@ pt.mz(peptides, charge=2)  # [465.2086, 195.1265, 225.6227]</code>
   fragmentation until a localization is chosen. Labile modifications
   contribute to precursor mass and are omitted from fragment ions.
   Chimeric assignments are parsed into one annotation per peptidoform
-  through <monospace>parse_chimeric()</monospace>. Cross-linked and
-  branched peptidoforms are out of scope. Inter-chain strings are not
-  parsed, and an intra-chain cross-link parses and returns a precursor
-  mass with the cross-linker counted once but refuses composition and
-  fragmentation. The component classes and the JSON schema define
-  multi-chain structures, but no function parses or analyzes them. The
-  documentation lists the limits of each operation.</p>
+  through <monospace>parse_chimeric()</monospace>.</p>
 </sec>
 <sec id="research-impact-statement">
   <title>Research impact statement</title>
