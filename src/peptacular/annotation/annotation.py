@@ -2731,7 +2731,29 @@ class ProFormaAnnotation(_ModAccessMixin):
 
     @staticmethod
     def from_ms2_pip(sequence: str, mod_str: str, *, static_mods: Mapping[str, float | int | str] | None = None) -> "ProFormaAnnotation":
-        """Create ProFormaAnnotation from MS2PIP format"""
+        """Create a :class:`ProFormaAnnotation` from an MS2PIP ``(sequence, mod_str)`` pair.
+
+        :param sequence: The bare upper-case unmodified amino acid sequence.
+        :type sequence: str
+        :param mod_str: Pipe-delimited MS2PIP modification string (e.g. ``"0|Acetyl|3|Phospho"``),
+            or an empty/whitespace string for an unmodified sequence.
+        :type mod_str: str
+        :param static_mods: Optional mapping of residue letters to static modification masses or names.
+        :type static_mods: Mapping[str, float | int | str] | None
+        :return: A parsed :class:`ProFormaAnnotation` object.
+        :rtype: ProFormaAnnotation
+        :raises PeptacularError: If ``sequence`` is not a bare upper-case residue sequence,
+            ``mod_str`` is not a string, or ``mod_str`` contains an invalid format or out-of-range location.
+        """
+        if not isinstance(sequence, str):
+            raise PeptacularError(f"MS2PIP sequence must be a string, not {sequence!r} ({type(sequence).__name__}).")
+        if not _MSFRAGGER_PEPTIDE_RE.fullmatch(sequence):
+            raise PeptacularError(
+                f"MS2PIP sequence must be a bare upper-case residue sequence, not {sequence!r}. "
+                f"It cannot contain whitespace, modifications, charges, or separators."
+            )
+        if not isinstance(mod_str, str):
+            raise PeptacularError(f"MS2PIP modifications must be a string, not {mod_str!r} ({type(mod_str).__name__}).")
 
         # Create annotation with just the sequence
         annot = ProFormaAnnotation(sequence=sequence)
