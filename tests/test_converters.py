@@ -731,6 +731,12 @@ class TestToSkyline:
         with pytest.raises(PeptacularError, match="Skyline reads a modification only as"):
             pt.parse(proforma).to_skyline()
 
+    def test_modification_that_does_not_parse_refused(self):
+        # A name built directly, past the parser, that is not a valid tag at all.
+        annot = pt.ProFormaAnnotation(sequence="PEPTIDE", internal_mods={1: {"Formula:Xx9": 1}})
+        with pytest.raises(PeptacularError, match="Skyline reads a modification only as"):
+            annot.to_skyline()
+
     @pytest.mark.parametrize(
         "proforma",
         ["PEPT[Phospho]IDE", "PEPT[UNIMOD:21]IDE", "PEPT[+79.966]IDE", "PEPC[Carbamidomethyl (C)]IDE", "PEPK[Label:13C(6)]IDE"],
