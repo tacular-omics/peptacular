@@ -712,6 +712,32 @@ class TestToSkyline:
         with pytest.raises(PeptacularError, match="unbalanced"):
             annot.to_skyline()
 
+    @pytest.mark.parametrize(
+        "proforma",
+        [
+            "PEPS[Phospho#g1]T[#g1]IDE",
+            "PEPT[#XL1]K[#XL1]",
+            "PEPT[Phospho|INFO:x]IDE",
+            "PEPT[U:Phospho]IDE",
+            "PEPT[MOD:00046]IDE",
+            "PEPT[Formula:HPO3]IDE",
+            "PEPN[Glycan:HexNAc]IDE",
+            "PEPT[Obs:+79.97]IDE",
+        ],
+    )
+    def test_modification_skyline_cannot_read_refused(self, proforma: str):
+        # Skyline's ModificationMatcher.EnumerateMods reads a bracket only as a mass or as a
+        # UniMod accession, short name or full name, and throws for anything else.
+        with pytest.raises(PeptacularError, match="Skyline reads a modification only as"):
+            pt.parse(proforma).to_skyline()
+
+    @pytest.mark.parametrize(
+        "proforma",
+        ["PEPT[Phospho]IDE", "PEPT[UNIMOD:21]IDE", "PEPT[+79.966]IDE", "PEPC[Carbamidomethyl (C)]IDE", "PEPK[Label:13C(6)]IDE"],
+    )
+    def test_modification_skyline_reads_is_written(self, proforma: str):
+        assert pt.parse(proforma).to_skyline() == proforma
+
     def test_does_not_modify_input(self):
         annot = pt.parse("<[Carbamidomethyl]@C>PECTIDE")
         annot.to_skyline()
@@ -992,7 +1018,7 @@ class TestMSFraggerConverter:
 
     @pytest.mark.parametrize(
         "peptide",
-        ["PEPM[+15.9949]IDE", "PEPTIDE/2", " PEPMIDE ", "PEP TIDE", "PEPT1DE", "pepmide", "PEPTIDE*", ""],
+        ["PEPM[+15.9949]IDE", "PEPTIDE/2", " PEPMIDE ", "PEP TIDE", "PEPT1DE", "pepmide", "PEPTIDE*", "", "PEPTIDE\n"],
     )
     def test_peptide_must_be_a_bare_residue_sequence(self, peptide: str):
         # The FragPipe guide calls Peptide the "'stripped' peptide sequence". Reading anything
