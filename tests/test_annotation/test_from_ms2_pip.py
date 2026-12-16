@@ -3,6 +3,7 @@
 import unittest
 
 from peptacular.annotation import ProFormaAnnotation
+from peptacular.diagnostics import PeptacularError
 
 
 class TestFromMS2PIP(unittest.TestCase):
@@ -84,6 +85,37 @@ class TestFromMS2PIP(unittest.TestCase):
             static_mods={"C": 57.02146},
         )
         self.assertEqual(annot.serialize(), "<[+57.02146]@C>[Acetyl]-PEPTC[Oxidation]MIDEK[Phospho]")
+
+    def test_rejects_non_bare_sequence(self):
+        """Test that sequences with whitespace, mods, charges, newlines, or non-residues raise PeptacularError."""
+        bad_sequences = [
+            " PEPTIDE ",
+            "PEP[Phospho]TIDE",
+            "PEPTIDE/2",
+            "PEPTIDE\n",
+            "PEP TIDE",
+            "peptide",
+            "",
+        ]
+        for bad in bad_sequences:
+            with self.subTest(sequence=bad):
+                with self.assertRaises(PeptacularError) as ctx:
+                    ProFormaAnnotation.from_ms2_pip(sequence=bad, mod_str="3|Phospho")
+                self.assertIn(repr(bad), str(ctx.exception))
+
+    def test_rejects_non_string_sequence(self):
+        """Test that non-string sequence raises PeptacularError naming the bad value."""
+        with self.assertRaises(PeptacularError) as ctx:
+            ProFormaAnnotation.from_ms2_pip(sequence=123, mod_str="3|Phospho")  # type: ignore[arg-type]
+        self.assertIn("123", str(ctx.exception))
+
+    def test_rejects_non_string_mod_str(self):
+        """Test that non-string modification string raises PeptacularError naming the bad value."""
+        for bad in (None, 123):
+            with self.subTest(mod_str=bad):
+                with self.assertRaises(PeptacularError) as ctx:
+                    ProFormaAnnotation.from_ms2_pip(sequence="PEPTIDE", mod_str=bad)  # type: ignore[arg-type]
+                self.assertIn(repr(bad), str(ctx.exception))
 
 
 class TestToMS2PIP(unittest.TestCase):

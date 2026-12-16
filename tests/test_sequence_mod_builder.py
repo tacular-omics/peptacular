@@ -169,6 +169,35 @@ class TestFromMs2Pip:
         with pytest.raises(ValueError, match="for single processing"):
             from_ms2_pip(("a", "b", "c"))
 
+    def test_tuple_of_pairs_is_read_as_batch(self):
+        assert from_ms2_pip((("PEPTIDE", "3|Phospho"), ("PEPTIDE", ""))) == ["PEP[Phospho]TIDE", "PEPTIDE"]
+        assert from_ms2_pip((("PEPTIDE", "3|Phospho"),)) == ["PEP[Phospho]TIDE"]
+        assert from_ms2_pip((("PEPTIDE", "3|Phospho"), ("PEPTIDE", ""), ("PROTEIN", "4|Oxidation"))) == [
+            "PEP[Phospho]TIDE",
+            "PEPTIDE",
+            "PROT[Oxidation]EIN",
+        ]
+
+    def test_tuple_of_pairs_with_bad_length_raises(self):
+        with pytest.raises(pt.PeptacularError, match="must be tuples"):
+            from_ms2_pip((("PEPTIDE",), ("PEPTIDE", "")))  # type: ignore[arg-type]
+
+    @pytest.mark.parametrize(
+        ("pair", "expected_fragment"),
+        [
+            ((" PEPTIDE ", "3|Phospho"), "' PEPTIDE '"),
+            (("PEP[Phospho]TIDE", "3|Phospho"), "'PEP[Phospho]TIDE'"),
+            (("PEPTIDE/2", ""), "'PEPTIDE/2'"),
+            (("PEPTIDE\n", ""), r"'PEPTIDE\n'"),
+            ((123, "3|Phospho"), "123"),
+            (("PEPTIDE", None), "None"),
+        ],
+    )
+    def test_invalid_inputs_raise_peptacular_error_naming_value(self, pair, expected_fragment):
+        with pytest.raises(pt.PeptacularError) as exc_info:
+            from_ms2_pip(pair)  # type: ignore[arg-type]
+        assert expected_fragment in str(exc_info.value)
+
 
 class TestCondenseToPeptidoform:
     def test_scalar(self):

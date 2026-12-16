@@ -496,10 +496,15 @@ def from_ms2_pip(
         >>> from_ms2_pip(('PEPTIDE', ''))
         'PEPTIDE'
     """
-    # Check if batch processing (list of tuples)
-    if isinstance(sequence, Sequence) and not isinstance(sequence, tuple):
-        # Validate that all items are tuples
-        if not all(isinstance(item, tuple) and len(item) == 2 for item in sequence):
+    # A tuple of pairs is a batch, not one pair. `Sequence[tuple[str, str]]` admits a tuple, so
+    # `(('PEPTIDE', '3|Phospho'), ('PEPTIDE', ''))` matched the batch overload and then took the
+    # single path, where `item[0]` is a tuple and `.strip()` raised AttributeError.
+    is_batch = isinstance(sequence, Sequence) and not isinstance(sequence, tuple)
+    if isinstance(sequence, tuple) and sequence and all(isinstance(item, (tuple, list)) for item in sequence):
+        is_batch = True
+    if is_batch:
+        # Validate that all items are (sequence, modifications) pairs
+        if not all(isinstance(item, (tuple, list)) and len(item) == 2 for item in sequence):
             raise PeptacularError("All items in sequence must be tuples of (sequence, modifications)")
 
         return parallel_apply_internal(
