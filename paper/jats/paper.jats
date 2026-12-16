@@ -202,9 +202,11 @@ a Creative Commons Attribution 4.0 International License (CC BY
   (<xref alt="Creasy &amp; Cottrell, 2004" rid="ref-creasy-2004" ref-type="bibr">Creasy
   &amp; Cottrell, 2004</xref>), PSI-MOD
   (<xref alt="HUPO Proteomics Standards Initiative, n.d.-a" rid="ref-hupo-psi-mod" ref-type="bibr">HUPO
-  Proteomics Standards Initiative, n.d.-a</xref>), RESID
-  (<xref alt="Protein Information Resource, n.d." rid="ref-resid" ref-type="bibr">Protein
-  Information Resource, n.d.</xref>), XLMOD
+  Proteomics Standards Initiative, n.d.-a</xref>;
+  <xref alt="Montecchi-Palazzi et al., 2008" rid="ref-montecchi-palazzi-2008" ref-type="bibr">Montecchi-Palazzi
+  et al., 2008</xref>), RESID
+  (<xref alt="Garavelli, 2004" rid="ref-garavelli-2004" ref-type="bibr">Garavelli,
+  2004</xref>), XLMOD
   (<xref alt="HUPO Proteomics Standards Initiative, n.d.-b" rid="ref-hupo-psi-xlmod" ref-type="bibr">HUPO
   Proteomics Standards Initiative, n.d.-b</xref>), and GNOme
   (<xref alt="GlyGen, n.d." rid="ref-gnome" ref-type="bibr">GlyGen,
@@ -213,8 +215,9 @@ a Creative Commons Attribution 4.0 International License (CC BY
   downloads and keep results fixed for a given release, but the
   ontologies are only as current as the installed version.
   <monospace>tacular</monospace> is the only required dependency, and
-  other packages, such as <monospace>NumPy</monospace>, are installed
-  only for optional features.</p>
+  other packages, such as <monospace>NumPy</monospace>
+  (<xref alt="Harris et al., 2020" rid="ref-harris-2020" ref-type="bibr">Harris
+  et al., 2020</xref>), are installed only for optional features.</p>
   <sec id="parsing">
     <title>Parsing</title>
     <p>peptacular parses, validates, and serializes the notation of
@@ -377,11 +380,18 @@ a Creative Commons Attribution 4.0 International License (CC BY
   </sec>
   <sec id="interoperability">
     <title>Interoperability</title>
-    <p>Converters read the modified-sequence formats of IP2, DIA-NN,
-    MaxQuant, and Casanovo into ProForma, and convert to and from the
-    sequence and modification pair used by MS2PIP. Optional adapters
-    convert annotations to and from the objects used by
-    <monospace>Pyteomics</monospace>, <monospace>psm_utils</monospace>
+    <p>Converters read the modified-sequence formats of IP2, DIA-NN
+    (<xref alt="Demichev et al., 2020" rid="ref-demichev-2020" ref-type="bibr">Demichev
+    et al., 2020</xref>), MaxQuant
+    (<xref alt="Cox &amp; Mann, 2008" rid="ref-cox-2008" ref-type="bibr">Cox
+    &amp; Mann, 2008</xref>), and Casanovo
+    (<xref alt="Yilmaz et al., 2024" rid="ref-yilmaz-2024" ref-type="bibr">Yilmaz
+    et al., 2024</xref>) into ProForma, and convert to and from the
+    sequence and modification pair used by MS2PIP
+    (<xref alt="Degroeve &amp; Martens, 2013" rid="ref-degroeve-2013" ref-type="bibr">Degroeve
+    &amp; Martens, 2013</xref>). Optional adapters convert annotations
+    to and from the objects used by <monospace>Pyteomics</monospace>,
+    <monospace>psm_utils</monospace>
     (<xref alt="Gabriels et al., 2023" rid="ref-gabriels-2023" ref-type="bibr">Gabriels
     et al., 2023</xref>), and <monospace>AlphaBase</monospace>
     (<xref alt="Zeng et al., 2022" rid="ref-zeng-2022" ref-type="bibr">Zeng
@@ -403,11 +413,13 @@ a Creative Commons Attribution 4.0 International License (CC BY
     <p>The test suite checks ProForma round trips, numerical agreement
     with <monospace>Pyteomics</monospace>, and BRAIN isotope envelopes
     against direct convolution. Property-based tests with
-    <monospace>Hypothesis</monospace> generate random modified sequences
-    to check round trips, fragmentation, and digestion, and every
-    docstring example runs as a test. Continuous integration runs tests,
-    linting, type checks, and package builds on Linux with Python 3.12
-    to 3.14 and on macOS and Windows with Python 3.13.</p>
+    <monospace>Hypothesis</monospace>
+    (<xref alt="MacIver et al., 2019" rid="ref-maciver-2019" ref-type="bibr">MacIver
+    et al., 2019</xref>) generate random modified sequences to check
+    round trips, fragmentation, and digestion, and every docstring
+    example runs as a test. Continuous integration runs tests, linting,
+    type checks, and package builds on Linux with Python 3.12 to 3.14
+    and on macOS and Windows with Python 3.13.</p>
   </sec>
 </sec>
 <sec id="research-impact-statement">
@@ -676,16 +688,6 @@ a Creative Commons Attribution 4.0 International License (CC BY
       <article-title>PSI-MOD ontology for modified and unmodified amino acid residues</article-title>
       <date-in-citation content-type="access-date"><year iso-8601-date="2026-09-13">2026</year><month>09</month><day>13</day></date-in-citation>
       <uri>https://github.com/HUPO-PSI/psi-mod-CV</uri>
-    </element-citation>
-  </ref>
-  <ref id="ref-resid">
-    <element-citation>
-      <person-group person-group-type="author">
-        <string-name>Protein Information Resource</string-name>
-      </person-group>
-      <article-title>RESID Database</article-title>
-      <date-in-citation content-type="access-date"><year iso-8601-date="2026-09-13">2026</year><month>09</month><day>13</day></date-in-citation>
-      <uri>https://proteininformationresource.org/resid/</uri>
     </element-citation>
   </ref>
   <ref id="ref-hupo-psi-xlmod">
@@ -959,6 +961,173 @@ a Creative Commons Attribution 4.0 International License (CC BY
       <pub-id pub-id-type="doi">10.1021/acs.analchem.4c04091</pub-id>
       <fpage>18491</fpage>
       <lpage>18501</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-montecchi-palazzi-2008">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Montecchi-Palazzi</surname><given-names>Luisa</given-names></name>
+        <name><surname>Beavis</surname><given-names>Ron</given-names></name>
+        <name><surname>Binz</surname><given-names>Pierre-Alain</given-names></name>
+        <name><surname>Chalkley</surname><given-names>Robert J.</given-names></name>
+        <name><surname>Cottrell</surname><given-names>John</given-names></name>
+        <name><surname>Creasy</surname><given-names>David</given-names></name>
+        <name><surname>Shofstahl</surname><given-names>Jim</given-names></name>
+        <name><surname>Seymour</surname><given-names>Sean L.</given-names></name>
+        <name><surname>Garavelli</surname><given-names>John S.</given-names></name>
+      </person-group>
+      <article-title>The PSI-MOD community standard for representation of protein modification data</article-title>
+      <source>Nature Biotechnology</source>
+      <year iso-8601-date="2008">2008</year>
+      <volume>26</volume>
+      <issue>8</issue>
+      <pub-id pub-id-type="doi">10.1038/nbt0808-864</pub-id>
+      <fpage>864</fpage>
+      <lpage>866</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-garavelli-2004">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Garavelli</surname><given-names>John S.</given-names></name>
+      </person-group>
+      <article-title>The RESID Database of Protein Modifications as a resource and annotation tool</article-title>
+      <source>Proteomics</source>
+      <year iso-8601-date="2004">2004</year>
+      <volume>4</volume>
+      <issue>6</issue>
+      <pub-id pub-id-type="doi">10.1002/pmic.200300777</pub-id>
+      <fpage>1527</fpage>
+      <lpage>1533</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-harris-2020">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Harris</surname><given-names>Charles R.</given-names></name>
+        <name><surname>Millman</surname><given-names>K. Jarrod</given-names></name>
+        <name><surname>Walt</surname><given-names>Stéfan J. van der</given-names></name>
+        <name><surname>Gommers</surname><given-names>Ralf</given-names></name>
+        <name><surname>Virtanen</surname><given-names>Pauli</given-names></name>
+        <name><surname>Cournapeau</surname><given-names>David</given-names></name>
+        <name><surname>Wieser</surname><given-names>Eric</given-names></name>
+        <name><surname>Taylor</surname><given-names>Julian</given-names></name>
+        <name><surname>Berg</surname><given-names>Sebastian</given-names></name>
+        <name><surname>Smith</surname><given-names>Nathaniel J.</given-names></name>
+        <name><surname>Kern</surname><given-names>Robert</given-names></name>
+        <name><surname>Picus</surname><given-names>Matti</given-names></name>
+        <name><surname>Hoyer</surname><given-names>Stephan</given-names></name>
+        <name><surname>Kerkwijk</surname><given-names>Marten H. van</given-names></name>
+        <name><surname>Brett</surname><given-names>Matthew</given-names></name>
+        <name><surname>Haldane</surname><given-names>Allan</given-names></name>
+        <name><surname>Río</surname><given-names>Jaime Fernández del</given-names></name>
+        <name><surname>Wiebe</surname><given-names>Mark</given-names></name>
+        <name><surname>Peterson</surname><given-names>Pearu</given-names></name>
+        <name><surname>Gérard-Marchant</surname><given-names>Pierre</given-names></name>
+        <name><surname>Sheppard</surname><given-names>Kevin</given-names></name>
+        <name><surname>Reddy</surname><given-names>Tyler</given-names></name>
+        <name><surname>Weckesser</surname><given-names>Warren</given-names></name>
+        <name><surname>Abbasi</surname><given-names>Hameer</given-names></name>
+        <name><surname>Gohlke</surname><given-names>Christoph</given-names></name>
+        <name><surname>Oliphant</surname><given-names>Travis E.</given-names></name>
+      </person-group>
+      <article-title>Array programming with NumPy</article-title>
+      <source>Nature</source>
+      <year iso-8601-date="2020">2020</year>
+      <volume>585</volume>
+      <issue>7825</issue>
+      <pub-id pub-id-type="doi">10.1038/s41586-020-2649-2</pub-id>
+      <fpage>357</fpage>
+      <lpage>362</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-maciver-2019">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>MacIver</surname><given-names>David R.</given-names></name>
+        <name><surname>Hatfield-Dodds</surname><given-names>Zac</given-names></name>
+        <string-name>Many Other Contributors</string-name>
+      </person-group>
+      <article-title>Hypothesis: A new approach to property-based testing</article-title>
+      <source>Journal of Open Source Software</source>
+      <year iso-8601-date="2019">2019</year>
+      <volume>4</volume>
+      <issue>43</issue>
+      <pub-id pub-id-type="doi">10.21105/joss.01891</pub-id>
+      <fpage>1891</fpage>
+      <lpage></lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-demichev-2020">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Demichev</surname><given-names>Vadim</given-names></name>
+        <name><surname>Messner</surname><given-names>Christoph B.</given-names></name>
+        <name><surname>Vernardis</surname><given-names>Spyros I.</given-names></name>
+        <name><surname>Lilley</surname><given-names>Kathryn S.</given-names></name>
+        <name><surname>Ralser</surname><given-names>Markus</given-names></name>
+      </person-group>
+      <article-title>DIA-NN: neural networks and interference correction enable deep proteome coverage in high throughput</article-title>
+      <source>Nature Methods</source>
+      <year iso-8601-date="2020">2020</year>
+      <volume>17</volume>
+      <issue>1</issue>
+      <pub-id pub-id-type="doi">10.1038/s41592-019-0638-x</pub-id>
+      <fpage>41</fpage>
+      <lpage>44</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-cox-2008">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Cox</surname><given-names>Jürgen</given-names></name>
+        <name><surname>Mann</surname><given-names>Matthias</given-names></name>
+      </person-group>
+      <article-title>MaxQuant enables high peptide identification rates, individualized p.p.b.-range mass accuracies and proteome-wide protein quantification</article-title>
+      <source>Nature Biotechnology</source>
+      <year iso-8601-date="2008">2008</year>
+      <volume>26</volume>
+      <issue>12</issue>
+      <pub-id pub-id-type="doi">10.1038/nbt.1511</pub-id>
+      <fpage>1367</fpage>
+      <lpage>1372</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-yilmaz-2024">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Yilmaz</surname><given-names>Melih</given-names></name>
+        <name><surname>Fondrie</surname><given-names>William E.</given-names></name>
+        <name><surname>Bittremieux</surname><given-names>Wout</given-names></name>
+        <name><surname>Melendez</surname><given-names>Carlo F.</given-names></name>
+        <name><surname>Nelson</surname><given-names>Rowan</given-names></name>
+        <name><surname>Ananth</surname><given-names>Varun</given-names></name>
+        <name><surname>Oh</surname><given-names>Sewoong</given-names></name>
+        <name><surname>Noble</surname><given-names>William Stafford</given-names></name>
+      </person-group>
+      <article-title>Sequence-to-sequence translation from mass spectra to peptides with a transformer model</article-title>
+      <source>Nature Communications</source>
+      <year iso-8601-date="2024">2024</year>
+      <volume>15</volume>
+      <pub-id pub-id-type="doi">10.1038/s41467-024-49731-x</pub-id>
+      <fpage>6427</fpage>
+      <lpage></lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-degroeve-2013">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Degroeve</surname><given-names>Sven</given-names></name>
+        <name><surname>Martens</surname><given-names>Lennart</given-names></name>
+      </person-group>
+      <article-title>MS2PIP: a tool for MS/MS peak intensity prediction</article-title>
+      <source>Bioinformatics</source>
+      <year iso-8601-date="2013">2013</year>
+      <volume>29</volume>
+      <issue>24</issue>
+      <pub-id pub-id-type="doi">10.1093/bioinformatics/btt544</pub-id>
+      <fpage>3199</fpage>
+      <lpage>3203</lpage>
     </element-citation>
   </ref>
 </ref-list>
