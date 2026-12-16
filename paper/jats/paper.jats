@@ -392,9 +392,9 @@ a Creative Commons Attribution 4.0 International License (CC BY
     the annotation structure and validates input against a published
     schema with a closed set of supported types. FASTA files are read by
     the separate <monospace>fastatacular</monospace> package
-    (<xref alt="Garrett &amp; Yates, 2026a" rid="ref-fastatacular-2026" ref-type="bibr">Garrett
-    &amp; Yates, 2026a</xref>), whose entry objects, like any object
-    with a <monospace>sequence</monospace> attribute, pass directly to
+    (<xref alt="Garrett &amp; Yates, 2026" rid="ref-fastatacular-2026" ref-type="bibr">Garrett
+    &amp; Yates, 2026</xref>), whose entry objects, like any object with
+    a <monospace>sequence</monospace> attribute, pass directly to
     sequence functions. An optional local Model Context Protocol server
     exposes the same sequence operations to agent clients.</p>
   </sec>
@@ -421,20 +421,6 @@ a Creative Commons Attribution 4.0 International License (CC BY
   Python implementations of ProForma
   (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
   Proteomics Standards Initiative, 2026</xref>).</p>
-  <p>Two published packages build on peptacular.
-  <monospace>spxtacular</monospace>
-  (<xref alt="Garrett &amp; Yates, 2026c" rid="ref-spxtacular-2026" ref-type="bibr">Garrett
-  &amp; Yates, 2026c</xref>) matches peptacular’s theoretical fragment
-  ions against observed spectra for annotation, scoring, and
-  calibration, and reads the ProForma sequences in mzSpecLib spectral
-  libraries
-  (<xref alt="Klein et al., 2024" rid="ref-klein-2024" ref-type="bibr">Klein
-  et al., 2024</xref>) with it. <monospace>paftacular</monospace>
-  (<xref alt="Garrett &amp; Yates, 2026b" rid="ref-paftacular-2026" ref-type="bibr">Garrett
-  &amp; Yates, 2026b</xref>) converts peptacular fragment ions into
-  mzPAF peak annotations
-  (<xref alt="Klein et al., 2024" rid="ref-klein-2024" ref-type="bibr">Klein
-  et al., 2024</xref>), including their neutral losses.</p>
 </sec>
 <sec id="ai-usage-disclosure">
   <title>AI usage disclosure</title>
@@ -751,19 +737,6 @@ a Creative Commons Attribution 4.0 International License (CC BY
       <lpage></lpage>
     </element-citation>
   </ref>
-  <ref id="ref-spxtacular-2026">
-    <element-citation publication-type="software">
-      <person-group person-group-type="author">
-        <name><surname>Garrett</surname><given-names>Patrick T.</given-names></name>
-        <name><surname>Yates</surname><given-names>John R.</given-names><suffix>III</suffix></name>
-      </person-group>
-      <article-title>spxtacular: A chainable Python library for mass spectrum processing</article-title>
-      <publisher-name>Zenodo</publisher-name>
-      <year iso-8601-date="2026">2026</year>
-      <uri>https://doi.org/10.5281/zenodo.19342437</uri>
-      <pub-id pub-id-type="doi">10.5281/zenodo.19342437</pub-id>
-    </element-citation>
-  </ref>
   <ref id="ref-levitsky-2019">
     <element-citation publication-type="article-journal">
       <person-group person-group-type="author">
@@ -986,19 +959,6 @@ a Creative Commons Attribution 4.0 International License (CC BY
       <pub-id pub-id-type="doi">10.1021/acs.analchem.4c04091</pub-id>
       <fpage>18491</fpage>
       <lpage>18501</lpage>
-    </element-citation>
-  </ref>
-  <ref id="ref-paftacular-2026">
-    <element-citation publication-type="software">
-      <person-group person-group-type="author">
-        <name><surname>Garrett</surname><given-names>Patrick T.</given-names></name>
-        <name><surname>Yates</surname><given-names>John R.</given-names><suffix>III</suffix></name>
-      </person-group>
-      <article-title>paftacular: Parsing and Serializing mzPAF Peak Annotations</article-title>
-      <publisher-name>Zenodo</publisher-name>
-      <year iso-8601-date="2026">2026</year>
-      <uri>https://doi.org/10.5281/zenodo.19076277</uri>
-      <pub-id pub-id-type="doi">10.5281/zenodo.19076277</pub-id>
     </element-citation>
   </ref>
 </ref-list>

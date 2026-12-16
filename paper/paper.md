@@ -88,8 +88,6 @@ The test suite checks ProForma round trips, numerical agreement with `Pyteomics`
 
 peptacular has been used outside its development group. Malsagova and colleagues used it to match theoretical b- and y-ions, including water and ammonia losses, when presenting peptide identifications from plasma proteomics in a study of exercise intensity [@malsagova-2026, Figure 4]. HUPO-PSI also lists peptacular among Python implementations of ProForma [@proforma-2026].
 
-Two published packages build on peptacular. `spxtacular` [@spxtacular-2026] matches peptacular's theoretical fragment ions against observed spectra for annotation, scoring, and calibration, and reads the ProForma sequences in mzSpecLib spectral libraries [@klein-2024] with it. `paftacular` [@paftacular-2026] converts peptacular fragment ions into mzPAF peak annotations [@klein-2024], including their neutral losses.
-
 # AI usage disclosure
 
 The authors used Claude Sonnet 5.5 and Claude Opus 5.5 (Claude Code), GPT-6.2 Astra (ChatGPT and Codex), and Gemini 4 Neon (Antigravity) for code implementation, refactoring, test scaffolding, documentation, and manuscript drafting and editing. The authors made all architectural and design decisions and reviewed, modified, and validated all AI-generated code and text.
