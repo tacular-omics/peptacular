@@ -21,7 +21,7 @@ from tacular import (
     NeutralDeltaLiteral,
 )
 
-from ..constants import ModType, Terminal
+from ..constants import CV, ModType, Terminal
 from ..diagnostics import (
     CompositionError,
     InvalidAdjustmentError,
@@ -57,6 +57,8 @@ from ..proforma_components import (
     PositionRule,
     SequenceElement,
     SequenceRegion,
+    TagAccession,
+    TagName,
 )
 from ..property.prop import AnnotationProperties
 from ..spans import Span
@@ -218,6 +220,35 @@ _SKYLINE_BARE_NUMBER = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)
 # in order to refuse it, not to read it.
 _SKYLINE_COMMA_NUMBER = re.compile(r"[+-]?[0-9]*,[0-9]*")
 _SKYLINE_UNIMOD = re.compile(r"unimod:(\d+)", re.IGNORECASE)
+
+
+def _skyline_require_readable(name: str) -> None:
+    """Raise unless Skyline can read ``name`` as the whole of one bracket.
+
+    Skyline's reader (``ModificationMatcher.EnumerateMods`` in pwiz_tools/Skyline/Model/
+    ModificationMatcher.cs) takes the text up to the first closing bracket and accepts it only
+    as a mass (``MassModification.Parse``) or as a UniMod accession, short name or full name
+    (``GetStaticMod``), and throws for anything else. A group or cross-link label, a
+    pipe-separated tag list, a score, or a formula, glycan, observed-mass or non-UniMod CV tag is
+    none of those, so writing it would give a string Skyline refuses or misreads.
+    """
+    try:
+        tags = ModificationTags.from_string(name).tags
+    except PeptacularError:
+        tags = ()
+    if len(tags) == 1:
+        (tag,) = tags
+        plain = getattr(tag, "position_id", None) is None and getattr(tag, "score", None) is None
+        if plain and (
+            (isinstance(tag, TagMass) and tag.cv is None)
+            or (isinstance(tag, TagName) and tag.cv is None)
+            or (isinstance(tag, TagAccession) and tag.cv is CV.UNIMOD)
+        ):
+            return
+    raise PeptacularError(
+        f"Skyline format cannot write the modification {name!r}: Skyline reads a modification only as a mass, "
+        f"a UniMod name or a UniMod accession, with no label, score or second tag."
+    )
 
 
 def _skyline_require_residue(tokens: list[str], sequence: str) -> None:
@@ -2423,8 +2454,10 @@ class ProFormaAnnotation(_ModAccessMixin):
         :raises PeptacularError: If the annotation has isotope labels, labile modifications,
             unknown-position modifications, interval modifications, charge or charge adducts,
             modification multipliers, a terminal modification, more than one modification on
-            one residue, an unsigned bare number as a modification, or a modification name with
-            unbalanced square brackets.
+            one residue, an unsigned bare number as a modification, a modification name with
+            unbalanced square brackets, or a modification Skyline cannot read: anything but a
+            single mass, UniMod name or UniMod accession, so a group or cross-link label, a
+            pipe-separated tag list, or a formula, glycan, observed-mass or non-UniMod CV tag.
         """
         for mod_type, feature in (
             (ModType.ISOTOPE, "isotope labels"),
@@ -2476,6 +2509,7 @@ class ProFormaAnnotation(_ModAccessMixin):
                 raise PeptacularError(
                     f"Skyline format cannot write the unsigned number {name!r} as a modification, from_skyline would read it back as a signed delta mass."
                 )
+            _skyline_require_readable(name)
             parts.append(f"[{name}]")
         return "".join(parts)
 
@@ -2909,7 +2943,7 @@ class ProFormaAnnotation(_ModAccessMixin):
         # modification already written in ProForma, or carried a charge through unchecked.
         if not isinstance(peptide, str):
             raise PeptacularError(f"MSFragger Peptide must be a string, not {type(peptide).__name__}.")
-        if not _MSFRAGGER_PEPTIDE_RE.match(peptide):
+        if not _MSFRAGGER_PEPTIDE_RE.fullmatch(peptide):
             raise PeptacularError(
                 f"MSFragger Peptide must be a bare upper-case residue sequence, not {peptide!r}. "
                 f"That column holds the stripped sequence, so it carries no modification, charge or separator."

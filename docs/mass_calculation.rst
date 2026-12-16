@@ -287,9 +287,13 @@ behaves as that tag always has: ``pt.mass("PEPTM[INFO:a|INFO:b]IDE")`` is the un
 placement tag refuses to be weighed where an information tag reads as zero. Serialisation keeps
 the tags in the order they were written, whichever one the mass came from.
 
-A secondary ambiguity site that carries a mass-bearing tag after its label adds that mass:
-``EM[Oxidation#g1]EVT[#g1|+5]S`` is 5 Da over ``EM[Oxidation]EVTS``, as ``[+5|#g1]`` always was,
-where the label alone (``T[#g1]``) adds nothing.
+A label in a bracket that also holds a mass-bearing tag does not make that bracket a
+secondary ambiguity site. ``T[#g1|+5]`` and ``T[+5|#g1]`` are a second definition of ``g1``, and
+ProForma 2.1 section 7.6.2 allows one ("a single preferred location MUST be chosen for a
+modification"), so ``pt.validate("EM[Oxidation#g1]EVT[+5|#g1]S")`` is False. A secondary site
+holds a label and an optional score only, as in ``T[#g1]``, which adds no mass. ``mass()`` still
+reads the tag it is given, so ``EM[Oxidation#g1]EVT[+5|#g1]S`` weighs 5 Da more than
+``EM[Oxidation]EVTS``.
 
 **Validation reads every tag.** ``pt.validate``, ``pt.parse(..., validate=True)`` and the
 annotation's own validators check each tag of a list, so an unknown modification name or a

@@ -327,6 +327,19 @@ def test_a_secondary_site_that_carries_a_mass_tag_adds_it() -> None:
     assert pt.mass("EM[Oxidation#g1]EVT[#g1]S") == pytest.approx(plain, abs=1e-9)
 
 
+@pytest.mark.parametrize("seq", ["EM[Oxidation#g1]EVT[#g1|+5]S", "EM[Oxidation#g1]EVT[+5|#g1]S"])
+def test_a_mass_tag_beside_a_used_label_is_a_second_definition(seq: str) -> None:
+    """``[+5|#g1]`` defines g1 a second time, which ProForma 2.1 section 7.6.2 does not allow.
+
+    A bracket holding a modification and a label is a definition, and a secondary reference
+    holds only a label and a score (Appendix II, ``modification_ambiguous_secondary``: "Cannot
+    contain additional properties"). Two definitions of one label are invalid in 7.6.2: "a single
+    preferred location MUST be chosen for a modification". The mass is still read.
+    """
+    assert pt.validate(seq) is False
+    assert pt.validate("EM[Oxidation#g1]EVT[#g1]S") is True
+
+
 # ---------------------------------------------------------------- validation of every tag
 
 # ProForma 2.1 Final, section 7.5 and section 6.6, joined tag lists the specification prints as
