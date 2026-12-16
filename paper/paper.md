@@ -30,7 +30,7 @@ Mass spectrometry identifies and characterizes proteins by measuring molecules a
 
 # Statement of need
 
-ProForma standardizes how peptide and protein sequences describe modifications and ambiguity [@leduc-2022]. Version 2.1 extends this notation with additional chemical and structural annotations [@proforma-2026]. Proteomics developers still need to carry those annotations through sequence editing, digestion, and chemical analysis without silently discarding information. peptacular targets researchers building analysis scripts, theoretical peptide libraries, and proteomics software that require consistent behavior across these operations.
+A proteomics workflow passes the same peptide sequence through many steps. Proteins are digested in silico to build a search space, precursor masses and m/z values are calculated to select candidates, theoretical fragment ions are generated to annotate and score spectra, and sequences are converted between the modified-sequence formats that search engines write and prediction models read. ProForma standardizes how such a sequence records modifications, charge, isotope labels, and ambiguous modification positions [@leduc-2022], and version 2.1 extends the notation with additional chemical and structural annotations [@proforma-2026]. The notation helps only if software carries it through every step. A script that removes modifications before digestion, or rewrites a sequence in a format that cannot express a modification of unknown position, loses that information without an error, and every mass calculated afterwards describes a different molecule. Developers then implement and test this bookkeeping themselves at each step. peptacular targets researchers building analysis scripts, theoretical peptide libraries, and proteomics software who need every operation to read the full ProForma annotation and preserve it.
 
 # State of the field
 
@@ -40,17 +40,31 @@ Several packages overlap with peptacular's scope. `Pyteomics` [@goloborodko-2013
 
 # Software design
 
+## Data model
+
 peptacular offers an object-oriented and a functional API over one data model. A `ProFormaAnnotation` holds the sequence and every annotation on it. Its editing methods modify the object and return it, which makes chained edits cheap but leaves the object mutable and unhashable, and `inplace=False` returns a copy instead. Functional operations accept strings, annotations, or batches of either, and their results assign directly to `pandas` [@mckinney-2010] DataFrame columns.
+
+## Parsing and validation
 
 Parsing checks syntax only. Each modification is resolved against reference data when a calculation first needs it, and bounded caches make repeated modifications cheap. This keeps parsing fast and lets annotations that cannot be resolved still be stored, edited, and serialized. The cost is that an unknown modification raises at calculation time rather than at parse time, unless validation is requested. Diagnostics distinguish parsing, validation, and analysis failures.
 
+## Parallel execution
+
 Execution can be sequential, threaded, or process-based. Automatic functional calls use sequential processing below 1,000 inputs, avoiding worker startup costs for small batches. Larger batches use process-based execution on conventional GIL-enabled Python builds and threads on free-threaded builds. Explicit settings override this selection. `iter_batch()` accepts streaming input, reuses an executor across chunks, and returns ordered results with optional per-item error collection, for workflows in which some sequences are unresolved or unsuitable for the requested operation.
+
+## Mass and isotope calculation
 
 Direct residue mass lookups and a scalar path for ordinary precursor mass and m/z avoid unnecessary fragment objects and annotation copies. A composition-based path is used for global isotope labels or on request, while neutral losses are added to the listed modification masses and protons use the CODATA 2018 mass [@tiesinga-2021]. Both paths account for intrinsic modification charge and electron mass. BRAIN recurrences generate aggregated isotope envelopes with a probability-weighted center mass per nominal isotope peak [@claesen-2012; @dittwald-2014]. Fine structure is not resolved. A separate averagine [@senko-1995] API estimates envelopes from mass alone.
 
+## Reference data
+
 Reference data come from the companion package `tacular` [@garrett-2026-tacular], which embeds Unimod [@creasy-2004], PSI-MOD [@hupo-psi-mod], RESID [@resid], XLMOD [@hupo-psi-xlmod], and GNOme [@gnome]. Embedded data avoid runtime ontology downloads and keep results fixed for a given release, but the ontologies are only as current as the installed version. `tacular` is the only required dependency, and other packages are installed only for optional integrations.
 
+## Further capabilities
+
 Beyond the core calculations, peptacular enumerates localization isomers and their site-determining ions, provides fragmentation settings for common activation methods, and converts search-engine modified-sequence formats to and from ProForma. Versioned JSON serialization preserves annotation structure and validates input against a closed set of supported types. FASTA files are read by the separate `fastatacular` package [@fastatacular-2026], whose entry objects, like any object with a `sequence` attribute, pass directly to sequence functions. An optional local Model Context Protocol interface exposes the same sequence operations to agent clients.
+
+## Testing
 
 The test suite checks ProForma round trips, numerical agreement with `Pyteomics`, and BRAIN isotope envelopes against direct convolution. Continuous integration runs tests, linting, type checks, and package builds on Linux with Python 3.12 to 3.14 and on macOS and Windows with Python 3.13.
 
@@ -81,7 +95,9 @@ Notation support does not imply that every operation is available for every sequ
 
 # Research impact statement
 
-peptacular has been used outside its development group. Malsagova and colleagues used it to match theoretical b- and y-ions, including water and ammonia losses, when presenting peptide identifications from plasma proteomics in a study of exercise intensity [@malsagova-2026, Figure 4]. HUPO-PSI also lists peptacular among Python implementations of ProForma [@proforma-2026]. Within the authors' software ecosystem, `spxtacular` uses peptacular's theoretical fragments in spectrum matching and scoring [@spxtacular-2026].
+peptacular has been used outside its development group. Malsagova and colleagues used it to match theoretical b- and y-ions, including water and ammonia losses, when presenting peptide identifications from plasma proteomics in a study of exercise intensity [@malsagova-2026, Figure 4]. HUPO-PSI also lists peptacular among Python implementations of ProForma [@proforma-2026].
+
+Two published packages build on peptacular. `spxtacular` [@spxtacular-2026] matches peptacular's theoretical fragment ions against observed spectra for annotation, scoring, and calibration, and reads the ProForma sequences in mzSpecLib spectral libraries [@klein-2024] with it. `paftacular` [@paftacular-2026] converts peptacular fragment ions into mzPAF peak annotations [@klein-2024], including their neutral losses.
 
 # AI usage disclosure
 
