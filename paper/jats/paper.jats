@@ -429,7 +429,13 @@ a Creative Commons Attribution 4.0 International License (CC BY
   water and ammonia losses, when presenting peptide identifications from
   plasma proteomics in a study of exercise intensity
   (<xref alt="Malsagova et al., 2026, fig. 4" rid="ref-malsagova-2026" ref-type="bibr">Malsagova
-  et al., 2026, fig. 4</xref>). HUPO-PSI also lists peptacular among
+  et al., 2026, fig. 4</xref>). The same group distributes DASMixer, a
+  desktop application that merges de novo sequencing results with
+  library search identifications, which uses peptacular to generate
+  theoretical fragment ions and match them to observed peaks when it
+  calculates the fragment ion coverage of an identification
+  (<xref alt="Nikolsky &amp; Kaysheva, 2026" rid="ref-nikolsky-2026" ref-type="bibr">Nikolsky
+  &amp; Kaysheva, 2026</xref>). HUPO-PSI also lists peptacular among
   Python implementations of ProForma
   (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
   Proteomics Standards Initiative, 2026</xref>).</p>
@@ -1128,6 +1134,19 @@ a Creative Commons Attribution 4.0 International License (CC BY
       <pub-id pub-id-type="doi">10.1093/bioinformatics/btt544</pub-id>
       <fpage>3199</fpage>
       <lpage>3203</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-nikolsky-2026">
+    <element-citation publication-type="software">
+      <person-group person-group-type="author">
+        <name><surname>Nikolsky</surname><given-names>Kirill</given-names></name>
+        <name><surname>Kaysheva</surname><given-names>Anna</given-names></name>
+      </person-group>
+      <article-title>DASMixer</article-title>
+      <publisher-name>Zenodo</publisher-name>
+      <year iso-8601-date="2026">2026</year>
+      <uri>https://doi.org/10.5281/zenodo.23603286</uri>
+      <pub-id pub-id-type="doi">10.5281/zenodo.23603286</pub-id>
     </element-citation>
   </ref>
 </ref-list>

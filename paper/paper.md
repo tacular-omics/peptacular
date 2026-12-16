@@ -86,7 +86,7 @@ The test suite checks ProForma round trips, numerical agreement with `Pyteomics`
 
 # Research impact statement
 
-peptacular has been used outside its development group. Malsagova and colleagues used it to match theoretical b- and y-ions, including water and ammonia losses, when presenting peptide identifications from plasma proteomics in a study of exercise intensity [@malsagova-2026, Figure 4]. HUPO-PSI also lists peptacular among Python implementations of ProForma [@proforma-2026].
+peptacular has been used outside its development group. Malsagova and colleagues used it to match theoretical b- and y-ions, including water and ammonia losses, when presenting peptide identifications from plasma proteomics in a study of exercise intensity [@malsagova-2026, Figure 4]. The same group distributes DASMixer, a desktop application that merges de novo sequencing results with library search identifications, which uses peptacular to generate theoretical fragment ions and match them to observed peaks when it calculates the fragment ion coverage of an identification [@nikolsky-2026]. HUPO-PSI also lists peptacular among Python implementations of ProForma [@proforma-2026].
 
 # AI usage disclosure
 
