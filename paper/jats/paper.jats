@@ -78,22 +78,27 @@ a Creative Commons Attribution 4.0 International License (CC BY
 <body>
 <sec id="summary">
   <title>Summary</title>
-  <p>Mass spectrometry identifies and characterizes proteins by
-  measuring molecules and their fragments. Interpreting these
-  measurements requires software that accounts for chemical
-  modifications, charge states, and isotope composition
+  <p>Mass spectrometry-based proteomics identifies peptides and proteins
+  from the mass-to-charge ratios (m/z) of their ions and fragments.
+  Matching those values to an amino acid sequence requires calculating
+  the theoretical m/z of the sequence and its fragments, which depends
+  on its modifications, charge state, and isotope composition
   (<xref alt="Angel et al., 2012" rid="ref-angel-2012" ref-type="bibr">Angel
-  et al., 2012</xref>). peptacular is a Python library for representing
-  and analyzing peptide and protein sequences written in ProForma, the
-  standard notation for modified sequences in proteomics. It supports
-  sequence editing, mass and mass-to-charge ratio (m/z) determination,
-  elemental composition, isotope envelopes, enzymatic digestion,
-  theoretical fragmentation, and physicochemical properties. Every
-  operation reads and returns the same annotation object, so a
-  modification, charge, or isotope label written in the input is still
-  present in the output
-  (<xref alt="[fig:workflow]" rid="figU003Aworkflow">[fig:workflow]</xref>).
-  The chemical calculations operate on single peptide chains.</p>
+  et al., 2012</xref>). peptacular is a Python library that performs
+  these calculations on sequences written in ProForma 2.1, the standard
+  notation of the Human Proteome Organization Proteomics Standards
+  Initiative (HUPO-PSI) for peptides and proteins
+  (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
+  Proteomics Standards Initiative, 2026</xref>;
+  <xref alt="LeDuc et al., 2022" rid="ref-leduc-2022" ref-type="bibr">LeDuc
+  et al., 2022</xref>). From the same sequence, it computes elemental
+  composition, isotope envelopes, and physicochemical properties.
+  Matching also needs candidate sequences, and peptacular produces them
+  by digesting a protein into peptides and attaching modifications to
+  each peptide in every allowed combination. Each of these sequences is
+  itself valid ProForma, so the output of one operation is valid input
+  to any other
+  (<xref alt="[fig:workflow]" rid="figU003Aworkflow">[fig:workflow]</xref>).</p>
   <fig>
     <caption><p>One ProForma string followed through peptacular. Each
     panel is headed by the call that produced it: the parsed annotation
@@ -107,93 +112,88 @@ a Creative Commons Attribution 4.0 International License (CC BY
 </sec>
 <sec id="statement-of-need">
   <title>Statement of need</title>
-  <p>A proteomics workflow passes the same peptide sequence through many
-  steps. Proteins are digested in silico to build a search space,
-  precursor masses and m/z values are calculated to select candidates,
-  theoretical fragment ions are generated to annotate and score spectra,
-  and sequences are converted between the modified-sequence formats that
-  search engines write and prediction models read. ProForma standardizes
-  how such a sequence records modifications, charge, isotope labels, and
+  <p>Checking and annotating an identified spectrum both depend on
+  masses calculated from the reported peptide sequence and its
+  modifications. Proteomics tools report these sequences in formats that
+  vary by tool. A script that reads them needs a parser for each format.
+  If a parser silently drops what it cannot read, such as a modification
+  of unknown position, the resulting masses describe a different
+  molecule. ProForma offers one standard notation for a sequence and its
+  annotations, including modifications, charge, isotope labels, and
   ambiguous modification positions
-  (<xref alt="LeDuc et al., 2022" rid="ref-leduc-2022" ref-type="bibr">LeDuc
-  et al., 2022</xref>), and version 2.1 extends the notation with
-  additional chemical and structural annotations
   (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
-  Proteomics Standards Initiative, 2026</xref>). The notation helps only
-  if software carries it through every step. A script that removes
-  modifications before digestion, or rewrites a sequence in a format
-  that cannot express a modification of unknown position, loses that
-  information without an error, and every mass calculated afterwards
-  describes a different molecule. Developers then implement and test
-  this bookkeeping themselves at each step. peptacular targets
-  researchers building analysis scripts, theoretical peptide libraries,
-  and proteomics software who need every operation to read the full
-  ProForma annotation and preserve it.</p>
+  Proteomics Standards Initiative, 2026</xref>;
+  <xref alt="LeDuc et al., 2022" rid="ref-leduc-2022" ref-type="bibr">LeDuc
+  et al., 2022</xref>). A notation protects a sequence only where
+  software reads and writes it. Where software does not, each conversion
+  to what that software accepts risks the same loss. peptacular reads
+  several tool formats into ProForma and calculates on that notation
+  directly. It keeps a modification of unknown position in the precursor
+  mass and refuses to fragment the peptide until the caller chooses a
+  site. It is intended for researchers who write scripts to check and
+  annotate identifications and for developers whose tools combine
+  results from several engines.</p>
 </sec>
 <sec id="state-of-the-field">
   <title>State of the field</title>
-  <p>Several packages overlap with peptacular’s scope.
-  <monospace>Pyteomics</monospace>
+  <p>Several Python packages read ProForma, each built for a different
+  job. spectrum_utils
+  (<xref alt="Bittremieux et al., 2023" rid="ref-bittremieux-2023" ref-type="bibr">Bittremieux
+  et al., 2023</xref>) annotates fragment ions in spectra. psm_utils
+  (<xref alt="Gabriels et al., 2023" rid="ref-gabriels-2023" ref-type="bibr">Gabriels
+  et al., 2023</xref>) reads identification files into ProForma and
+  calculates mass and composition. mzcore and the related RustyMS
+  libraries provide ProForma support, chemical representations, and
+  theoretical fragmentation, with Python bindings for selected
+  components
+  (<xref alt="Schulte et al., n.d." rid="ref-schulte-mzcore" ref-type="bibr">Schulte
+  et al., n.d.</xref>,
+  <xref alt="2025" rid="ref-schulte-2025" ref-type="bibr">2025</xref>).
+  pyOpenMS
+  (<xref alt="Röst et al., 2014" rid="ref-rost-2014" ref-type="bibr">Röst
+  et al., 2014</xref>) exposes the OpenMS toolkit, whose current
+  documentation describes ProForma parsing and conversion
+  (<xref alt="OpenMS developers, n.d." rid="ref-openms-proforma" ref-type="bibr">OpenMS
+  developers, n.d.</xref>). Outside ProForma, Biopython
+  (<xref alt="Cock et al., 2009" rid="ref-cock-2009" ref-type="bibr">Cock
+  et al., 2009</xref>) calculates protein properties from plain
+  sequences through its ProtParam module
+  (<xref alt="Biopython contributors, n.d." rid="ref-biopython-protparam" ref-type="bibr">Biopython
+  contributors, n.d.</xref>).</p>
+  <p>Pyteomics
   (<xref alt="Goloborodko et al., 2013" rid="ref-goloborodko-2013" ref-type="bibr">Goloborodko
   et al., 2013</xref>;
   <xref alt="Levitsky et al., 2019" rid="ref-levitsky-2019" ref-type="bibr">Levitsky
-  et al., 2019</xref>) supports ProForma parsing, mass and composition
-  calculations, and fragment generation alongside its historical modX
-  format
+  et al., 2019</xref>) comes closest in scope. It parses ProForma and
+  calculates mass, composition, and fragments. Its documentation states
+  that all of its sequence functions support the older modX format, and
+  most support ProForma
   (<xref alt="Pyteomics developers, n.d." rid="ref-pyteomics-docs" ref-type="bibr">Pyteomics
-  developers, n.d.</xref>). <monospace>spectrum_utils</monospace>
-  (<xref alt="Bittremieux et al., 2023" rid="ref-bittremieux-2023" ref-type="bibr">Bittremieux
-  et al., 2023</xref>) reads ProForma to annotate fragment ions in
-  spectra. <monospace>Biopython</monospace>
-  (<xref alt="Cock et al., 2009" rid="ref-cock-2009" ref-type="bibr">Cock
-  et al., 2009</xref>) provides general sequence analysis, including
-  protein property calculations through its ProtParam module
-  (<xref alt="Biopython contributors, n.d." rid="ref-biopython-protparam" ref-type="bibr">Biopython
-  contributors, n.d.</xref>). <monospace>mzcore</monospace> and the
-  related RustyMS libraries provide ProForma support, chemical
-  representations, and theoretical fragmentation, with Python bindings
-  for selected components
-  (<xref alt="Schulte et al., n.d." rid="ref-Schulte_mzcore" ref-type="bibr">Schulte
-  et al., n.d.</xref>,
-  <xref alt="2025" rid="ref-schulte-2025" ref-type="bibr">2025</xref>).
-  <monospace>pyOpenMS</monospace>
-  (<xref alt="Röst et al., 2014" rid="ref-rost-2014" ref-type="bibr">Röst
-  et al., 2014</xref>) exposes a broader mass spectrometry toolkit, and
-  current <monospace>OpenMS</monospace> documentation describes ProForma
-  parsing and conversion
-  (<xref alt="OpenMS developers, n.d." rid="ref-openms-proforma" ref-type="bibr">OpenMS
-  developers, n.d.</xref>).</p>
-  <p><monospace>Pyteomics</monospace> comes closest in scope. Its
-  sequence parsing and mass functions predate ProForma and operate on
-  modX strings. Its ProForma support is a separate module whose parsed
-  object calculates mass, composition, and fragments but is not accepted
-  by those functions. Giving every operation full ProForma support would
-  have meant replacing that sequence model, a breaking change for
-  existing users. We therefore built peptacular around one editable
-  ProForma annotation shared by sequence transformations and chemical
-  analysis, so charge, modification, and ambiguity handling are the same
-  in every operation. peptacular is written in pure Python, so it
-  installs without a compiler toolchain, including on free-threaded
-  builds.</p>
+  developers, n.d.</xref>). peptacular rests on one editable ProForma
+  annotation that every operation reads. Reaching that design inside
+  Pyteomics would mean replacing modX, which existing code depends on,
+  so we built a separate library. Unlike the Rust and C++ libraries
+  above, peptacular is pure Python and needs no compiled wheel for a new
+  platform or a free-threaded build. It targets analysis scripts and
+  leaves the inner loop of a search engine to those compiled
+  libraries.</p>
 </sec>
 <sec id="software-design">
   <title>Software design</title>
-  <p>peptacular is built around one data model. A
-  <monospace>ProFormaAnnotation</monospace> holds a sequence and every
-  annotation its ProForma string can carry: modifications on each
-  residue and terminus, labile modifications, modifications of unknown
-  position and ambiguous ranges, isotope labels, static modification
-  rules, the charge state and its charge carriers, and peptidoform
-  names. Two APIs share this model. In the object-oriented API, editing
-  methods modify the annotation and return it, which makes chained edits
-  cheap but leaves the object mutable and unhashable, and
-  <monospace>inplace=False</monospace> returns a copy instead. The
-  functional API accepts a ProForma string, an annotation, or a list of
-  either, and returns plain values or lists that assign directly to
+  <p>peptacular centers on one object, a
+  <monospace>ProFormaAnnotation</monospace>, which holds a sequence with
+  its modifications, isotope labels, charge, and every other annotation
+  of its ProForma string. Sequence transformations and chemical
+  calculations both work on this object. Two APIs expose it. The
+  object-oriented API edits the annotation in place and returns it,
+  which makes chained edits cheap at the cost of a mutable, unhashable
+  object. Editing methods can return a copy instead. The functional API
+  accepts a ProForma string, an annotation, or a list of either, and
+  returns plain values or lists that assign directly to
   <monospace>pandas</monospace>
   (<xref alt="McKinney, 2010" rid="ref-mckinney-2010" ref-type="bibr">McKinney,
-  2010</xref>) DataFrame columns. The object form suits building and
-  inspecting one peptidoform step by step, and the functional form suits
+  2010</xref>) DataFrame columns. The object-oriented API suits building
+  and inspecting one peptidoform step by step. The functional API suits
   tables of sequences.</p>
   <p>Reference data come from the companion package
   <monospace>tacular</monospace>
@@ -210,216 +210,143 @@ a Creative Commons Attribution 4.0 International License (CC BY
   (<xref alt="HUPO Proteomics Standards Initiative, n.d.-b" rid="ref-hupo-psi-xlmod" ref-type="bibr">HUPO
   Proteomics Standards Initiative, n.d.-b</xref>), and GNOme
   (<xref alt="GlyGen, n.d." rid="ref-gnome" ref-type="bibr">GlyGen,
-  n.d.</xref>), together with the element, amino acid, protease, ion
-  type, and neutral loss tables. Embedded data avoid runtime ontology
-  downloads and keep results fixed for a given release, but the
-  ontologies are only as current as the installed version.
-  <monospace>tacular</monospace> is the only required dependency, and
-  other packages, such as <monospace>NumPy</monospace>
-  (<xref alt="Harris et al., 2020" rid="ref-harris-2020" ref-type="bibr">Harris
-  et al., 2020</xref>), are installed only for optional features.</p>
-  <sec id="parsing">
-    <title>Parsing</title>
-    <p>peptacular parses, validates, and serializes the notation of
-    ProForma 2.1
+  n.d.</xref>). Embedding avoids runtime ontology downloads and keeps
+  results consistent within a release, but ontologies are only as
+  current as the installed version. <monospace>tacular</monospace> is
+  the only required dependency.</p>
+  <sec id="proforma-support">
+    <title>ProForma support</title>
+    <p>peptacular parses, validates, and serializes ProForma 2.1
     (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
     Proteomics Standards Initiative, 2026</xref>) at levels 1, 2, and 3
-    and in the top-down and glycan extensions, and a parsed string
-    serializes back to an equivalent string. The documentation lists
-    every feature of the specification with an example and its status
+    and in the top-down and glycan extensions. Its documentation gives
+    the status of every feature in the specification
     (<ext-link ext-link-type="uri" xlink:href="https://peptacular.readthedocs.io/en/latest/proforma_compliance.html">https://peptacular.readthedocs.io/en/latest/proforma_compliance.html</ext-link>).
-    Parsing checks syntax only. Each modification is stored as written
-    and resolved against reference data when a calculation first needs
-    it, and bounded caches make repeated modifications cheap. This keeps
-    parsing fast and lets annotations that cannot be resolved still be
-    stored, edited, and serialized. The cost is that an unknown
-    modification raises at calculation time rather than at parse time,
-    unless validation is requested when parsing or through
-    <monospace>validate()</monospace>. Every error is a subclass of
-    <monospace>PeptacularError</monospace>, so callers can tell a
-    malformed string from an unknown modification or an unsupported
-    operation. Two parts of the notation are stored but not acted on.
-    Placement constraints on a modification are preserved but not
-    applied. Cross-linked and branched peptidoforms are out of scope:
-    inter-chain strings are not parsed, and an intra-chain cross-link
-    parses and returns a precursor mass with the cross-linker counted
-    once but refuses composition and fragmentation. Chimeric
-    assignments, several peptidoforms joined by
-    <monospace>+</monospace>, are parsed into one annotation per
-    peptidoform through <monospace>parse_chimeric()</monospace>.</p>
+    Two parts of the notation are not fully supported. peptacular
+    preserves placement constraints on a modification but does not apply
+    them. Cross-linked and branched peptidoforms are out of scope.
+    peptacular does not parse inter-chain strings. It parses an
+    intra-chain cross-link and returns a precursor mass that counts the
+    cross-linker once, but it refuses to calculate a composition or
+    fragments for it.</p>
   </sec>
-  <sec id="execution">
-    <title>Execution</title>
-    <p>Every functional operation can run sequentially, on threads, or
-    on processes. Automatic functional calls use sequential processing
-    below 1,000 inputs, avoiding worker startup costs for small batches.
-    Larger batches use process-based execution on conventional
-    GIL-enabled Python builds and threads on free-threaded builds, where
-    threads run in parallel without the cost of copying inputs between
-    processes. Explicit settings override this selection. A plain call
-    raises on the first input that fails, which suits scripts in which
-    every sequence is expected to be valid. For workflows in which some
-    sequences are unresolved or unsuitable for the requested operation,
-    <monospace>batch()</monospace> and
-    <monospace>iter_batch()</monospace> return ordered results with
-    optional per-item error collection, and
-    <monospace>iter_batch()</monospace> accepts streaming input and
-    reuses one executor across chunks. <monospace>diagnose()</monospace>
-    runs one operation on one input and returns the diagnostic instead
-    of raising.</p>
+  <sec id="late-resolution">
+    <title>Late resolution</title>
+    <p>Parsing checks syntax only. peptacular stores each modification
+    as written and resolves it against reference data when a calculation
+    first needs it. Late resolution keeps parsing fast and lets a caller
+    store, edit, and serialize a modification that matches no reference
+    entry. The cost is that an unknown modification causes an error at
+    calculation time, not at parse time, unless the caller requests
+    validation. Each error type has its own class under one base class
+    so that a caller can distinguish a malformed string from an unknown
+    modification or an unsupported operation.</p>
   </sec>
-  <sec id="mass-calculation">
-    <title>Mass calculation</title>
-    <p>Precursor mass and m/z have a scalar path that sums residue and
-    modification masses directly, without building fragment objects or
-    copying the annotation. A composition-based path is used when the
-    sequence carries a global isotope label, or on request. In both
-    paths, neutral losses are added to the listed modification masses,
-    intrinsic modification charge and electron mass are accounted for,
-    and protons use the CODATA 2018 mass
-    (<xref alt="Tiesinga et al., 2021" rid="ref-tiesinga-2021" ref-type="bibr">Tiesinga
-    et al., 2021</xref>). Charge carriers other than protons, such as
-    sodium adducts, are taken from the ProForma string.
-    <monospace>mass()</monospace> includes the charge of the annotation,
-    and <monospace>neutral_mass()</monospace> and
-    <monospace>mz()</monospace> give the uncharged mass and the
-    mass-to-charge ratio. Not every sequence that parses has a mass. The
-    mass-ambiguous residues B and Z and a bare X have none, although X
-    followed by a mass gap does. Delta-mass tags and bare-mass glycan
-    components have a mass but no elemental composition, so they work
-    with mass and m/z but not with composition.</p>
-  </sec>
-  <sec id="isotope-envelopes">
-    <title>Isotope envelopes</title>
-    <p>BRAIN recurrences generate aggregated isotope envelopes from an
-    elemental composition, with a probability-weighted center mass per
-    nominal isotope peak
+  <sec id="speed">
+    <title>Speed</title>
+    <p>Three choices keep calculation fast. Precursor mass and m/z use a
+    scalar path that sums residue and modification masses directly,
+    without building fragment objects or copying the annotation. A
+    composition-based path takes over when the sequence carries a global
+    isotope label or the caller requests it. Isotope envelopes come from
+    the recurrences of the BRAIN algorithm (Baffling Recursive Algorithm
+    for Isotopic distributioN)
     (<xref alt="Claesen et al., 2012" rid="ref-claesen-2012" ref-type="bibr">Claesen
     et al., 2012</xref>;
     <xref alt="Dittwald &amp; Valkenborg, 2014" rid="ref-dittwald-2014" ref-type="bibr">Dittwald
-    &amp; Valkenborg, 2014</xref>). Aggregation keeps the calculation
-    fast, but fine structure within a nominal peak is not reported.
-    Global isotope labels, such as uniform carbon-13 labeling, change
-    the composition before the envelope is calculated. Because an
-    envelope needs a composition, a sequence with a delta-mass
-    modification has none, and a separate averagine
-    (<xref alt="Senko et al., 1995" rid="ref-senko-1995" ref-type="bibr">Senko
-    et al., 1995</xref>) function estimates the envelope from mass
-    alone. Envelopes can be truncated by peak count or by a minimum
-    relative abundance.</p>
-  </sec>
-  <sec id="fragmentation">
-    <title>Fragmentation</title>
-    <p><monospace>fragment()</monospace> generates theoretical ions of
-    the terminal series a, b, c, x, y, and z, including the radical and
-    hydrogen-shifted c and z ions of electron-based activation, along
-    with precursor, immonium, internal, and side-chain d, v, and w ions,
-    for any set of charge states, neutral losses, and isotope offsets.
-    Labile modifications contribute to precursor mass and are omitted
-    from fragment ions. Modifications of unknown position and ambiguous
-    ranges prevent fragmentation until a localization is chosen, because
-    the fragment masses depend on the site. Fragments come in three
-    forms, each trading detail for speed.
-    <monospace>Fragment</monospace> objects are immutable, record the
-    ion type, position, charge, and losses of each ion, and write
-    themselves as mzPAF annotations
+    &amp; Valkenborg, 2014</xref>), which give one aggregated peak per
+    nominal mass with a probability-weighted center mass. Aggregation
+    keeps the calculation fast at the cost of fine structure within a
+    nominal peak. Fragments come in three forms that trade detail for
+    speed. <monospace>Fragment</monospace> objects are immutable, record
+    the ion type, position, charge, and losses of each ion, and write
+    themselves as annotations in mzPAF, the HUPO-PSI peak annotation
+    format
     (<xref alt="Klein et al., 2024" rid="ref-klein-2024" ref-type="bibr">Klein
-    et al., 2024</xref>). <monospace>fast_fragment()</monospace> returns
-    only m/z values grouped by ion type and charge.
-    <monospace>fragment_arrays()</monospace> returns
-    <monospace>NumPy</monospace> columns for vectorized matching.
-    Presets give the ion types and neutral losses for seven activation
-    methods: CID, HCD, ETD, ECD, EThcD, EAD, and UVPD, each with a
-    citation to its primary literature.</p>
+    et al., 2024</xref>). A second form holds only m/z values grouped by
+    ion type and charge. A third holds <monospace>NumPy</monospace>
+    (<xref alt="Harris et al., 2020" rid="ref-harris-2020" ref-type="bibr">Harris
+    et al., 2020</xref>) columns for vectorized matching.</p>
   </sec>
-  <sec id="digestion">
-    <title>Digestion</title>
-    <p>Digestion takes one of 19 proteases from
-    <monospace>tacular</monospace> by name, or a regular expression for
-    a custom cleavage rule, and supports missed cleavages, semi-specific
-    and non-specific digestion, and length limits. Each product is
-    returned with a span recording its start, end, and number of missed
-    cleavages in the parent sequence, so products can be mapped back to
-    the protein and sequence coverage calculated. Products keep the
-    modifications on their residues and termini, global isotope labels,
-    and static modification rules. They drop the parent’s charge, labile
-    modifications, and modifications of unknown position, because a
-    product is a different molecule and neither of those modification
-    types names a residue. Slicing an annotation, by contrast, keeps all
-    of them, since a slice is a view of the same molecule.</p>
+  <sec id="batch-execution">
+    <title>Batch execution</title>
+    <p>Functional calls can run sequentially, on threads, or on
+    processes. By default, batches with fewer than 1,000 inputs run
+    sequentially to avoid worker startup costs. Larger batches use
+    processes on Python builds with the global interpreter lock (GIL)
+    and threads on free-threaded builds, where threads run in parallel
+    without copying inputs between processes. A plain call raises an
+    error on the first failing input, which suits scripts that expect
+    every sequence to be valid. For data with unresolved sequences, a
+    batch interface returns ordered results and can collect an error per
+    item.</p>
   </sec>
-  <sec id="peptidoform-enumeration">
-    <title>Peptidoform enumeration</title>
-    <p><monospace>modify()</monospace> builds peptidoforms from static
-    and variable modifications given per residue for the N terminus, C
-    terminus, residues, and labile positions, with a limit on the number
-    of variable modifications per peptidoform, two by default, as search
-    engines do when they build a search space. Localization isomers
-    expand a modification of unknown position, an ambiguous range, or a
-    group of candidate sites into one peptidoform per candidate residue,
-    capped at 10,000 isomers by default. Candidate residues come from
-    the ProForma string alone and not from residue specificity tables,
-    so a phosphorylation of unknown position is tried on every residue.
-    For each isomer, <monospace>site_determining_ions()</monospace>
-    returns the fragment ions whose m/z no other isomer can explain
-    within a tolerance, the ions on which a localization score
-    depends.</p>
+  <sec id="digestion-and-slicing">
+    <title>Digestion and slicing</title>
+    <p>Digestion returns each product with a span that records its
+    start, end, and missed cleavages in the parent, so a caller can map
+    products back to the protein and calculate sequence coverage.
+    Products keep the modifications on their residues and termini,
+    global isotope labels, and static modification rules. They drop the
+    parent’s charge, labile modifications, and modifications of unknown
+    position, because a product is a different molecule and neither
+    modification type names a residue. A product’s mass therefore
+    excludes those modifications. A separate function attaches static
+    and variable modifications to each product in every allowed
+    combination, with a limit on the number of variable modifications
+    per peptidoform, two by default. Slicing keeps the charge and both
+    modification types, since a slice views the same molecule.</p>
   </sec>
-  <sec id="physicochemical-properties">
-    <title>Physicochemical properties</title>
-    <p>peptacular calculates the isoelectric point, the net charge at a
-    given pH, aromaticity, and secondary structure fractions, and
-    averages any of 72 amino acid scales in nine families, among them 34
-    hydrophobicity and 4 HPLC retention scales, over a whole sequence or
-    a sliding window. The scale values come from the Biopython ProtParam
-    indices
+  <sec id="calculation-limits">
+    <title>Calculation limits</title>
+    <p>Not every calculation can use everything in a parsed sequence.
+    The mass-ambiguous residues B and Z and a bare X have no mass,
+    although X followed by a mass gap does. Delta-mass tags and
+    bare-mass glycan components have a mass but no elemental
+    composition. An isotope envelope needs a composition, so a separate
+    averagine
+    (<xref alt="Senko et al., 1995" rid="ref-senko-1995" ref-type="bibr">Senko
+    et al., 1995</xref>) function estimates the envelope of such a
+    sequence from mass alone. The property functions, whose amino acid
+    scales come from the Biopython ProtParam indices
     (<xref alt="Biopython contributors, n.d." rid="ref-biopython-protparam" ref-type="bibr">Biopython
-    contributors, n.d.</xref>). Properties are calculated from the
-    unmodified residue sequence, so a phosphorylated peptide has the
-    isoelectric point and hydrophobicity of its unmodified form.</p>
+    contributors, n.d.</xref>), read only the unmodified residue
+    sequence, so a phosphorylated peptide gets the isoelectric point and
+    hydrophobicity of its unmodified form. Fragment ions omit labile
+    modifications, which still count toward precursor mass.</p>
+  </sec>
+  <sec id="localization">
+    <title>Localization</title>
+    <p>Fragment masses depend on where a modification sits. peptacular
+    therefore refuses to fragment a sequence that carries a modification
+    of unknown position or an ambiguous range until the caller chooses a
+    localization. The modification still counts toward precursor mass.
+    It can expand such a modification into localization isomers, one
+    peptidoform per candidate residue. Candidate residues come only from
+    the ProForma string, not from residue specificity tables, so
+    peptacular tries phosphorylation at an unknown position on every
+    residue. For each isomer, peptacular returns the fragment ions whose
+    m/z no other isomer can explain within tolerance, the ions that
+    determine a localization score.</p>
   </sec>
   <sec id="interoperability">
     <title>Interoperability</title>
-    <p>Converters read the modified-sequence formats of IP2, DIA-NN
+    <p>Converters read the modified-sequence formats of DIA-NN
     (<xref alt="Demichev et al., 2020" rid="ref-demichev-2020" ref-type="bibr">Demichev
     et al., 2020</xref>), MaxQuant
     (<xref alt="Cox &amp; Mann, 2008" rid="ref-cox-2008" ref-type="bibr">Cox
     &amp; Mann, 2008</xref>), and Casanovo
     (<xref alt="Yilmaz et al., 2024" rid="ref-yilmaz-2024" ref-type="bibr">Yilmaz
-    et al., 2024</xref>) into ProForma, and convert to and from the
-    sequence and modification pair used by MS2PIP
-    (<xref alt="Degroeve &amp; Martens, 2013" rid="ref-degroeve-2013" ref-type="bibr">Degroeve
-    &amp; Martens, 2013</xref>). Optional adapters convert annotations
-    to and from the objects used by <monospace>Pyteomics</monospace>,
-    <monospace>psm_utils</monospace>
+    et al., 2024</xref>) into ProForma. Optional adapters convert
+    annotations to and from the objects of
+    <monospace>Pyteomics</monospace>, <monospace>psm_utils</monospace>
     (<xref alt="Gabriels et al., 2023" rid="ref-gabriels-2023" ref-type="bibr">Gabriels
     et al., 2023</xref>), and <monospace>AlphaBase</monospace>
     (<xref alt="Zeng et al., 2022" rid="ref-zeng-2022" ref-type="bibr">Zeng
-    et al., 2022</xref>). Where the target cannot represent part of an
+    et al., 2022</xref>). When a target cannot represent part of an
     annotation, such as a modification of unknown position, the adapter
-    raises, warns, or drops it, as the caller chooses, so the caller
-    decides what may be lost. A versioned JSON serialization preserves
-    the annotation structure and validates input against a published
-    schema with a closed set of supported types. FASTA files are read by
-    the separate <monospace>fastatacular</monospace> package
-    (<xref alt="Garrett &amp; Yates, 2026" rid="ref-fastatacular-2026" ref-type="bibr">Garrett
-    &amp; Yates, 2026</xref>), whose entry objects, like any object with
-    a <monospace>sequence</monospace> attribute, pass directly to
-    sequence functions. An optional local Model Context Protocol server
-    exposes the same sequence operations to agent clients.</p>
-  </sec>
-  <sec id="testing">
-    <title>Testing</title>
-    <p>The test suite checks ProForma round trips, numerical agreement
-    with <monospace>Pyteomics</monospace>, and BRAIN isotope envelopes
-    against direct convolution. Property-based tests with
-    <monospace>Hypothesis</monospace>
-    (<xref alt="MacIver et al., 2019" rid="ref-maciver-2019" ref-type="bibr">MacIver
-    et al., 2019</xref>) generate random modified sequences to check
-    round trips, fragmentation, and digestion, and every docstring
-    example runs as a test. Continuous integration runs tests, linting,
-    type checks, and package builds on Linux with Python 3.12 to 3.14
-    and on macOS and Windows with Python 3.13.</p>
+    raises an error, warns, or drops that part, as the caller
+    chooses.</p>
   </sec>
 </sec>
 <sec id="research-impact-statement">
@@ -431,31 +358,38 @@ a Creative Commons Attribution 4.0 International License (CC BY
   (<xref alt="Malsagova et al., 2026, fig. 4" rid="ref-malsagova-2026" ref-type="bibr">Malsagova
   et al., 2026, fig. 4</xref>). The same group distributes DASMixer, a
   desktop application that merges de novo sequencing results with
-  library search identifications, which uses peptacular to generate
-  theoretical fragment ions and match them to observed peaks when it
-  calculates the fragment ion coverage of an identification
+  library search identifications
   (<xref alt="Nikolsky &amp; Kaysheva, 2026" rid="ref-nikolsky-2026" ref-type="bibr">Nikolsky
-  &amp; Kaysheva, 2026</xref>). HUPO-PSI also lists peptacular among
-  Python implementations of ProForma
+  &amp; Kaysheva, 2026</xref>). DASMixer uses peptacular to generate
+  theoretical fragment ions and match them to observed peaks when it
+  calculates the fragment ion coverage of an identification. HUPO-PSI
+  also lists peptacular among Python implementations of ProForma
   (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
   Proteomics Standards Initiative, 2026</xref>).</p>
 </sec>
 <sec id="ai-usage-disclosure">
   <title>AI usage disclosure</title>
-  <p>The authors used Claude Sonnet 5.5 and Claude Opus 5.5 (Claude
-  Code), GPT-6.2 Astra (ChatGPT and Codex), and Gemini 4 Neon
-  (Antigravity) for code implementation, refactoring, test scaffolding,
-  documentation, and manuscript drafting and editing. The authors made
-  all architectural and design decisions and reviewed, modified, and
-  validated all AI-generated code and text.</p>
+  <p>We used Claude Sonnet 5.5 and Claude Opus 5.5 (Claude Code),
+  GPT-6.2 Astra (ChatGPT and Codex), and Gemini 4 Neon (Antigravity) for
+  code implementation, refactoring, test scaffolding, documentation, and
+  manuscript drafting and editing. We made all architectural and design
+  decisions and reviewed all AI-generated code and text, modifying it
+  where needed. Two checks compare the code with independent references:
+  masses and fragment ions against Pyteomics, and BRAIN isotope
+  envelopes against direct convolution. Property-based tests with
+  Hypothesis
+  (<xref alt="MacIver et al., 2019" rid="ref-maciver-2019" ref-type="bibr">MacIver
+  et al., 2019</xref>) and every docstring example run in the same test
+  suite. We checked each statement in the manuscript against the source
+  code and the cited references.</p>
 </sec>
 <sec id="acknowledgements">
   <title>Acknowledgements</title>
-  <p>We thank Claire Delahunty for reading the manuscript. NIH grants
-  R01 HL165168, R01 AG077046, R01 MH100175, and R01 AG075862 (J.R.Y.)
-  and the Skaggs Graduate School of Chemical and Biological Sciences at
-  Scripps Research (P.T.G.) supported this work. The funders had no role
-  in designing, implementing, or describing the software.</p>
+  <p>We thank Claire Delahunty for reading the manuscript. This work was
+  supported by NIH grants R01 HL165168, R01 AG077046, R01 MH100175, and
+  R01 AG075862 (J.R.Y.) and the Skaggs Graduate School of Chemical and
+  Biological Sciences at Scripps Research (P.T.G.). The funders had no
+  role in designing, implementing, or describing the software.</p>
 </sec>
 </body>
 <back>
@@ -523,6 +457,7 @@ a Creative Commons Attribution 4.0 International License (CC BY
       </person-group>
       <article-title>ProForma 2.1: Proteoform and Peptidoform Notation</article-title>
       <year iso-8601-date="2026-06">2026</year><month>06</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-12-17">2026</year><month>12</month><day>17</day></date-in-citation>
       <uri>https://www.psidev.info/proforma</uri>
     </element-citation>
   </ref>
@@ -599,7 +534,7 @@ a Creative Commons Attribution 4.0 International License (CC BY
       <lpage>1423</lpage>
     </element-citation>
   </ref>
-  <ref id="ref-Schulte_mzcore">
+  <ref id="ref-schulte-mzcore">
     <element-citation publication-type="software">
       <person-group person-group-type="author">
         <name><surname>Schulte</surname><given-names>Douwe</given-names></name>
@@ -851,38 +786,6 @@ a Creative Commons Attribution 4.0 International License (CC BY
       <lpage>233</lpage>
     </element-citation>
   </ref>
-  <ref id="ref-tiesinga-2021">
-    <element-citation publication-type="article-journal">
-      <person-group person-group-type="author">
-        <name><surname>Tiesinga</surname><given-names>Eite</given-names></name>
-        <name><surname>Mohr</surname><given-names>Peter J.</given-names></name>
-        <name><surname>Newell</surname><given-names>David B.</given-names></name>
-        <name><surname>Taylor</surname><given-names>Barry N.</given-names></name>
-      </person-group>
-      <article-title>CODATA recommended values of the fundamental physical constants: 2018</article-title>
-      <source>Reviews of Modern Physics</source>
-      <year iso-8601-date="2021">2021</year>
-      <volume>93</volume>
-      <issue>2</issue>
-      <uri>https://doi.org/10.1103/RevModPhys.93.025010</uri>
-      <pub-id pub-id-type="doi">10.1103/RevModPhys.93.025010</pub-id>
-      <fpage>025010</fpage>
-      <lpage></lpage>
-    </element-citation>
-  </ref>
-  <ref id="ref-fastatacular-2026">
-    <element-citation publication-type="software">
-      <person-group person-group-type="author">
-        <name><surname>Garrett</surname><given-names>Patrick T.</given-names></name>
-        <name><surname>Yates</surname><given-names>John R.</given-names><suffix>III</suffix></name>
-      </person-group>
-      <article-title>fastatacular: A pure-Python library for reading and writing FASTA sequence files</article-title>
-      <publisher-name>Zenodo</publisher-name>
-      <year iso-8601-date="2026">2026</year>
-      <uri>https://doi.org/10.5281/zenodo.22926358</uri>
-      <pub-id pub-id-type="doi">10.5281/zenodo.22926358</pub-id>
-    </element-citation>
-  </ref>
   <ref id="ref-bittremieux-2023">
     <element-citation publication-type="article-journal">
       <person-group person-group-type="author">
@@ -1047,23 +950,6 @@ a Creative Commons Attribution 4.0 International License (CC BY
       <lpage>362</lpage>
     </element-citation>
   </ref>
-  <ref id="ref-maciver-2019">
-    <element-citation publication-type="article-journal">
-      <person-group person-group-type="author">
-        <name><surname>MacIver</surname><given-names>David R.</given-names></name>
-        <name><surname>Hatfield-Dodds</surname><given-names>Zac</given-names></name>
-        <string-name>Many Other Contributors</string-name>
-      </person-group>
-      <article-title>Hypothesis: A new approach to property-based testing</article-title>
-      <source>Journal of Open Source Software</source>
-      <year iso-8601-date="2019">2019</year>
-      <volume>4</volume>
-      <issue>43</issue>
-      <pub-id pub-id-type="doi">10.21105/joss.01891</pub-id>
-      <fpage>1891</fpage>
-      <lpage></lpage>
-    </element-citation>
-  </ref>
   <ref id="ref-demichev-2020">
     <element-citation publication-type="article-journal">
       <person-group person-group-type="author">
@@ -1120,22 +1006,6 @@ a Creative Commons Attribution 4.0 International License (CC BY
       <lpage></lpage>
     </element-citation>
   </ref>
-  <ref id="ref-degroeve-2013">
-    <element-citation publication-type="article-journal">
-      <person-group person-group-type="author">
-        <name><surname>Degroeve</surname><given-names>Sven</given-names></name>
-        <name><surname>Martens</surname><given-names>Lennart</given-names></name>
-      </person-group>
-      <article-title>MS2PIP: a tool for MS/MS peak intensity prediction</article-title>
-      <source>Bioinformatics</source>
-      <year iso-8601-date="2013">2013</year>
-      <volume>29</volume>
-      <issue>24</issue>
-      <pub-id pub-id-type="doi">10.1093/bioinformatics/btt544</pub-id>
-      <fpage>3199</fpage>
-      <lpage>3203</lpage>
-    </element-citation>
-  </ref>
   <ref id="ref-nikolsky-2026">
     <element-citation publication-type="software">
       <person-group person-group-type="author">
@@ -1147,6 +1017,23 @@ a Creative Commons Attribution 4.0 International License (CC BY
       <year iso-8601-date="2026">2026</year>
       <uri>https://doi.org/10.5281/zenodo.23603286</uri>
       <pub-id pub-id-type="doi">10.5281/zenodo.23603286</pub-id>
+    </element-citation>
+  </ref>
+  <ref id="ref-maciver-2019">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>MacIver</surname><given-names>David R.</given-names></name>
+        <name><surname>Hatfield-Dodds</surname><given-names>Zac</given-names></name>
+        <string-name>Many Other Contributors</string-name>
+      </person-group>
+      <article-title>Hypothesis: A new approach to property-based testing</article-title>
+      <source>Journal of Open Source Software</source>
+      <year iso-8601-date="2019">2019</year>
+      <volume>4</volume>
+      <issue>43</issue>
+      <pub-id pub-id-type="doi">10.21105/joss.01891</pub-id>
+      <fpage>1891</fpage>
+      <lpage></lpage>
     </element-citation>
   </ref>
 </ref-list>
