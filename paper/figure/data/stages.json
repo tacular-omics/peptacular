@@ -1,6 +1,6 @@
 {
  "peptacular_version": "5.2.0",
- "sequence": "[Acetyl]-MAS[Phospho]PEPTIDEKLM[Oxidation]NQWERGAVFTSHCK",
+ "sequence": "[Acetyl]-MAS[Phospho]PEPTIDEKLM[Oxidation]NQWERGAVF(TS)[Phospho]HCK",
  "residues": "MASPEPTIDEKLMNQWERGAVFTSHCK",
  "mods": [
   {
@@ -16,7 +16,7 @@
    "name": "Oxidation"
   }
  ],
- "mass": 3242.4236084451304,
+ "mass": 3322.3899394451305,
  "enzyme": "trypsin",
  "charge": 2,
  "peptides": [
@@ -35,15 +35,26 @@
    "mz": 496.734551847486
   },
   {
-   "sequence": "GAVFTSHCK",
+   "sequence": "GAVF(TS)[Phospho]HCK",
    "start": 18,
    "end": 27,
-   "mass": 948.44873672513,
-   "mz": 475.23164482918594
+   "mass": 1028.41506772513,
+   "mz": 515.214810329186
   }
  ],
  "chosen": "[Acetyl]-MAS[Phospho]PEPTIDEK",
  "chosen_residues": "MASPEPTIDEK",
+ "chosen_mod_sites": [
+  2
+ ],
+ "chosen_has_nterm_mod": true,
+ "ranges": [
+  {
+   "start": 22,
+   "end": 24,
+   "name": "Phospho"
+  }
+ ],
  "chosen_unmodified_mass": 1216.56455432633,
  "envelope": [
   {
@@ -75,6 +86,74 @@
    "abundance": 0.0014490315553014278
   }
  ],
+ "averagine": [
+  {
+   "mass": 1338.54145032633,
+   "abundance": 1.0
+  },
+  {
+   "mass": 1339.5443263304671,
+   "abundance": 0.7082861360873001
+  },
+  {
+   "mass": 1340.5456735723908,
+   "abundance": 0.33109535387721456
+  },
+  {
+   "mass": 1341.5470217060924,
+   "abundance": 0.11572519327664839
+  },
+  {
+   "mass": 1342.5484864386565,
+   "abundance": 0.03266311518386769
+  },
+  {
+   "mass": 1343.5501079260516,
+   "abundance": 0.007760282987091559
+  },
+  {
+   "mass": 1344.5518577058047,
+   "abundance": 0.0015979648563836492
+  }
+ ],
+ "localization": {
+  "peptide": "GAVF(TS)[Phospho]HCK",
+  "residues": "GAVFTSHCK",
+  "isomers": [
+   {
+    "sequence": "GAVFT[Phospho]SHCK",
+    "site": 4,
+    "ions": [
+     {
+      "ion": "b",
+      "position": 5,
+      "mz": 556.2166912698211
+     },
+     {
+      "ion": "y",
+      "position": 4,
+      "mz": 474.21292938855095
+     }
+    ]
+   },
+   {
+    "sequence": "GAVFTS[Phospho]HCK",
+    "site": 5,
+    "ions": [
+     {
+      "ion": "b",
+      "position": 5,
+      "mz": 476.250360269821
+     },
+     {
+      "ion": "y",
+      "position": 4,
+      "mz": 554.179260388551
+     }
+    ]
+   }
+  ]
+ },
  "fragments": [
   {
    "ion": "b",

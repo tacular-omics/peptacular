@@ -102,10 +102,13 @@ a Creative Commons Attribution 4.0 International License (CC BY
   <fig>
     <caption><p>One ProForma string followed through peptacular. Each
     panel is headed by the call that produced it: the parsed annotation
-    with its three modifications, the tryptic peptides with their
-    modifications and masses, the mass and m/z of the first peptide, its
-    isotope envelope, and its b and y fragment ions. Every number was
-    computed with peptacular 5.2.0 by
+    with its four modifications, one of which may sit on either of two
+    residues; the tryptic peptides with their modifications and masses;
+    the mass and m/z of the first peptide; its isotope envelope
+    calculated from its composition and estimated by averagine from its
+    mass alone; its b and y fragment ions; and the two localization
+    isomers of the third peptide with the fragment ions that tell them
+    apart. Every number was computed with peptacular 5.2.0 by
     <monospace>paper/figure/compute.py</monospace>.<styled-content id="figU003Aworkflow"></styled-content></p></caption>
     <graphic mimetype="image" mime-subtype="png" xlink:href="workflow.png" />
   </fig>
