@@ -326,6 +326,218 @@
    "mass": 1905.6940361771299
   }
  ],
+ "edits": [
+  {
+   "call": "pt.parse(peptide)",
+   "proforma": "AVMDCLTSHNQWER",
+   "mass": 1688.7399101771298
+  },
+  {
+   "call": ".append_static_mod('[Carbamidomethyl]@C')",
+   "proforma": "<[Carbamidomethyl]@C>AVMDCLTSHNQWER",
+   "mass": 1745.7613741771297,
+   "mz": 1745.7613741771297
+  },
+  {
+   "call": ".append_internal_mod_at_index(7, 'Phospho')",
+   "proforma": "<[Carbamidomethyl]@C>AVMDCLTS[Phospho]HNQWER",
+   "mass": 1825.7277051771298,
+   "mz": 1825.7277051771298
+  },
+  {
+   "call": ".append_nterm_mod('TMT6plex')",
+   "proforma": "<[Carbamidomethyl]@C>[TMT6plex]-AVMDCLTS[Phospho]HNQWER",
+   "mass": 2054.89063717713,
+   "mz": 2054.89063717713
+  },
+  {
+   "call": ".set_charge(2)",
+   "proforma": "<[Carbamidomethyl]@C>[TMT6plex]-AVMDCLTS[Phospho]HNQWER/2",
+   "mass": 2056.905190110372,
+   "mz": 1028.452595055186
+  }
+ ],
+ "peptidoform": "<[Carbamidomethyl]@C>[TMT6plex]-AVMDCLTS[Phospho]HNQWER/2",
+ "calc": {
+  "formula": "C80[13C4]H134N24[15N]O29PS2",
+  "mz": 1028.452595055186,
+  "envelope": [
+   {
+    "mass": 2056.905189847832,
+    "abundance": 1.0
+   },
+   {
+    "mass": 2057.907979749465,
+    "abundance": 0.9951871676256445
+   },
+   {
+    "mass": 2058.9092711814187,
+    "abundance": 0.6393719797283173
+   },
+   {
+    "mass": 2059.9104848499132,
+    "abundance": 0.3070563994051169
+   },
+   {
+    "mass": 2060.911625710125,
+    "abundance": 0.12011906343409434
+   },
+   {
+    "mass": 2061.912794296472,
+    "abundance": 0.03990870873198988
+   },
+   {
+    "mass": 2062.914024444607,
+    "abundance": 0.011572920295841638
+   },
+   {
+    "mass": 2063.915337585995,
+    "abundance": 0.0029844557528174234
+   }
+  ],
+  "fragments": [
+   {
+    "ion": "b",
+    "position": 1,
+    "mz": 301.207322251721
+   },
+   {
+    "ion": "b",
+    "position": 2,
+    "mz": 400.275736165821
+   },
+   {
+    "ion": "b",
+    "position": 3,
+    "mz": 531.3162212543211
+   },
+   {
+    "ion": "b",
+    "position": 4,
+    "mz": 646.3431642786211
+   },
+   {
+    "ion": "b",
+    "position": 5,
+    "mz": 806.3738132381212
+   },
+   {
+    "ion": "b",
+    "position": 6,
+    "mz": 919.4578772166211
+   },
+   {
+    "ion": "b",
+    "position": 7,
+    "mz": 1020.5055556858212
+   },
+   {
+    "ion": "b",
+    "position": 8,
+    "mz": 1187.503915090521
+   },
+   {
+    "ion": "b",
+    "position": 9,
+    "mz": 1324.5628269490212
+   },
+   {
+    "ion": "b",
+    "position": 10,
+    "mz": 1438.605754390421
+   },
+   {
+    "ion": "b",
+    "position": 11,
+    "mz": 1566.664331896221
+   },
+   {
+    "ion": "b",
+    "position": 12,
+    "mz": 1752.743644846921
+   },
+   {
+    "ion": "b",
+    "position": 13,
+    "mz": 1881.786237935721
+   },
+   {
+    "ion": "b",
+    "position": 14,
+    "mz": 2037.8873489597208
+   },
+   {
+    "ion": "y",
+    "position": 1,
+    "mz": 175.118952174651
+   },
+   {
+    "ion": "y",
+    "position": 2,
+    "mz": 304.161545263451
+   },
+   {
+    "ion": "y",
+    "position": 3,
+    "mz": 490.240858214151
+   },
+   {
+    "ion": "y",
+    "position": 4,
+    "mz": 618.2994357199511
+   },
+   {
+    "ion": "y",
+    "position": 5,
+    "mz": 732.342363161351
+   },
+   {
+    "ion": "y",
+    "position": 6,
+    "mz": 869.4012750198511
+   },
+   {
+    "ion": "y",
+    "position": 7,
+    "mz": 1036.399634424551
+   },
+   {
+    "ion": "y",
+    "position": 8,
+    "mz": 1137.4473128937511
+   },
+   {
+    "ion": "y",
+    "position": 9,
+    "mz": 1250.5313768722513
+   },
+   {
+    "ion": "y",
+    "position": 10,
+    "mz": 1410.562025831751
+   },
+   {
+    "ion": "y",
+    "position": 11,
+    "mz": 1525.588968856051
+   },
+   {
+    "ion": "y",
+    "position": 12,
+    "mz": 1656.6294539445512
+   },
+   {
+    "ion": "y",
+    "position": 13,
+    "mz": 1755.697867858651
+   },
+   {
+    "ion": "y",
+    "position": 14,
+    "mz": 2055.8979136437506
+   }
+  ]
+ },
  "serialized": {
   "peptidoform": "AVM[Oxidation]DC[Carbamidomethyl]LTS[Phospho]HNQWER",
   "proforma": "AVM[Oxidation]DC[Carbamidomethyl]LTS[Phospho]HNQWER",

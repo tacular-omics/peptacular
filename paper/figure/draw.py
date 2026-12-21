@@ -6,6 +6,7 @@ Usage: python paper/figure/draw.py paper/figures/workflow
 
 import json
 import pathlib
+import re
 import sys
 
 import matplotlib
@@ -47,7 +48,7 @@ BLUE, RED, MOD = "#0061FF", "#DC1D1D", "#E8710A"
 PEPTIDE_COLORS = ("#0061FF", "#16A34A", "#7C3AED")
 SUBSCRIPT = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
 
-W, H = 12.0, 10.9
+W, H = 12.0, 11.6
 # The figure prints at about 5.4 in wide on a JOSS page (45% of W), so text below 12 pt
 # is enlarged by FS to stay legible there. Headers, titles and big numbers are not.
 FS = 1.3
@@ -102,11 +103,32 @@ def sequence_row(x0, step, y, residues, mod_sites=(), size=13):
 
 L, RGT = 0.45, 11.6
 MOD_COLORS = {"Carbamidomethyl": "#0E9F8E", "Oxidation": "#7C3AED", "Phospho": MOD}
+SUPER = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def formula_text(formula):
+    """C80[13C4]H134 -> C₈₀¹³C₄H₁₃₄: isotope labels as superscripts, counts as subscripts."""
+    out = ""
+    for iso, sym, count in re.findall(r"\[?(\d*)([A-Z][a-z]?)(\d*)\]?", formula):
+        out += iso.translate(SUPER) + sym + count.translate(SUBSCRIPT)
+    return out
+
+
+def changed(prev, cur):
+    """Split cur into (head, new, tail) around the text that differs from prev."""
+    i = 0
+    while i < min(len(prev), len(cur)) and prev[i] == cur[i]:
+        i += 1
+    j = 0
+    while j < min(len(prev), len(cur)) - i and prev[-1 - j] == cur[-1 - j]:
+        j += 1
+    return cur[:i], cur[i : len(cur) - j], cur[len(cur) - j :]
+
 
 # ---------------------------------------------------------------- title
-t = T(L, 10.25, "pep", size=34, color=BLUE, weight="bold")
-T(L + width(t), 10.25, "tacular", size=34, color=RED, weight="bold")
-T(L, 9.85, "One chain of calls: parse a protein, digest it, calculate on a peptide, modify it and write it back out.", size=12, color=INK)
+t = T(L, 11.3, "pep", size=34, color=BLUE, weight="bold")
+T(L + width(t), 11.3, "tacular", size=34, color=RED, weight="bold")
+T(L, 10.9, "Parse a protein, digest it, edit a peptide, enumerate its modified forms and calculate on the result.", size=12, color=INK)
 
 # ---------------------------------------------------------------- 1 parse, 2 digest (the protein)
 residues = D["residues"]
@@ -120,8 +142,8 @@ def rx(i):
     return x0 + (i + 0.5) * step
 
 
-header(L, 9.15, 1, "pt.parse(protein)", f"{n} residues, {len(D['mods'])} modifications, {D['protein_mass']:.4f} Da")
-ys = 7.95
+header(L, 10.2, 1, "pt.parse(protein)", f"{n} residues, {len(D['mods'])} modifications, {D['protein_mass']:.4f} Da")
+ys = 9.0
 sequence_row(x0, step, ys, residues, {m["index"] for m in D["mods"] if m["index"] >= 0}, size=14)
 for m in D["mods"]:
     i = m["index"]
@@ -132,8 +154,8 @@ for m in D["mods"]:
     line(rx(i), ys + 0.3, rx(i), ys + 0.45, color=MOD, lw=1.4)
     T(rx(i), ys + 0.53, m["name"], size=9.5, color=MOD, weight="bold", ha="center")
 
-header(6.0, 9.15, 2, f'pt.digest(protein, enzyme="{D["enzyme"]}")', f"{len(D['peptides'])} peptides, each with its modifications, span and mass")
-yb = 7.45
+header(6.0, 10.2, 2, f'pt.digest(protein, enzyme="{D["enzyme"]}")', f"{len(D['peptides'])} peptides, each with its modifications, span and mass")
+yb = 8.5
 for k, p in enumerate(D["peptides"]):
     chosen = k == D["chosen_index"]
     color = BLUE if chosen else FAINT
@@ -144,122 +166,96 @@ for k, p in enumerate(D["peptides"]):
     T((a + b) / 2, yb - 0.24, p["sequence"], size=9, family=MONO, color=BLUE if chosen else INK, weight="bold" if chosen else "regular", ha="center")
     T((a + b) / 2, yb - 0.5, f"{p['mass']:.4f} Da", size=9, color=SUB, ha="center")
 
-line(L, 6.6, RGT, 6.6)
+line(L, 7.62, RGT, 7.62)
 
-# ---------------------------------------------------------------- the peptide every panel below uses
+# ---------------------------------------------------------------- the peptide panels 3 and 4 start from
 peptide = D["peptide"]
-t = T(L, 6.22, "peptide = ", size=10.5, family=MONO, color=INK)
-T(L + width(t), 6.22, f'"{peptide}"', size=10.5, family=MONO, color=BLUE, weight="bold")
-T(RGT, 6.22, "the second tryptic peptide, unmodified, used by every call below", size=9.5, color=SUB, ha="right")
+t = T(L, 7.25, "peptide = ", size=10.5, family=MONO, color=INK)
+T(L + width(t), 7.25, f'"{peptide}"', size=10.5, family=MONO, color=BLUE, weight="bold")
+T(RGT, 7.25, "the second tryptic peptide, unmodified", size=9.5, color=SUB, ha="right")
 
-# ---------------------------------------------------------------- 3 mass, composition, properties
-P = D["properties"]
-xm, xe, xf = L, 3.75, 7.75
-header(xm, 5.55, 3, "pt.mass(peptide)", f"{P['mass']:.4f} Da, and four more calls")
-rows3 = [
-    (f"pt.mz(peptide, charge={D['charge']})", f"{P['mz']:.4f}"),
-    ("pt.chem_formula(pt.comp(peptide))", P["formula"].translate(SUBSCRIPT)),
-    ("pt.pi(peptide)", f"{P['pi']:.2f}"),
-    ("pt.hydrophobicity(peptide)", f"{P['hydrophobicity']:.2f}"),
-]
-for k, (call, value) in enumerate(rows3):
-    y = 4.6 - k * 0.6
-    T(xm, y + 0.2, call, size=7.5, family=MONO, color=SUB)
-    T(xm, y - 0.04, value, size=12, color=INK, weight="medium")
+# ---------------------------------------------------------------- 3 edit one peptidoform
+edits = D["edits"]
+header(L, 6.6, 3, "peptidoform = pt.parse(peptide)", "then edited in place by chained method calls")
+ey = 5.85
+prev = ""
+for k, e in enumerate(edits):
+    y = ey - k * 0.5
+    value = f"m/z {e['mz']:.4f}" if k == len(edits) - 1 else f"{e['mass']:.4f} Da"
+    if k:
+        T(L + 0.38, y + 0.2, e["call"].replace("'", '"'), size=8, family=MONO, color=BLUE, weight="bold")
+    T(6.2, y + 0.2 if k else y - 0.06, value, size=8.5, color=SUB, ha="right")
+    head, new, tail = changed(prev, e["proforma"]) if k else ("", e["proforma"], "")
+    x = L + 0.38
+    for part, color, weight in ((head, SUB, "regular"), (new, MOD if k else INK, "bold" if k else "regular"), (tail, SUB, "regular")):
+        if part:
+            t = T(x, y - 0.06, part, size=8, family=MONO, color=color, weight=weight)
+            x += width(t)
+    prev = e["proforma"]
 
-# ---------------------------------------------------------------- 4 isotope envelope
-header(xe, 5.55, 4, "pt.isotopic_distribution(peptide)", f"{len(D['envelope'])} isotope peaks, exact and estimated")
-ax = AX(xe, 2.95, 3.6, 1.75)
-idx = list(range(len(D["envelope"])))
-exact = [e["abundance"] for e in D["envelope"]]
-est = ([e["abundance"] for e in D["averagine"]] + [0.0] * len(idx))[: len(idx)]
-ax.bar(idx, exact, width=0.62, color=BLUE, alpha=0.9, zorder=2)
-ax.plot(idx, est, "o", markersize=6.5, markerfacecolor="white", markeredgecolor=INK, markeredgewidth=1.2, zorder=3)
-for i, a, e in zip(idx, exact, est):
+# ---------------------------------------------------------------- 4 modify: every peptidoform
+forms = D["peptidoforms"]
+xg = 6.6
+header(xg, 6.6, 4, "pt.modify(peptide, static, variable)", f"{len(forms)} peptidoforms, at most 2 variable modifications")
+gstep = 0.255
+gy0 = 5.75
+for k, form in enumerate(forms):
+    y = gy0 - k * 0.27
+    for i, aa in enumerate(peptide):
+        name = form["mods"].get(str(i))
+        T(xg + 0.05 + (i + 0.5) * gstep, y, aa, size=9, family=MONO, weight="bold" if name else "regular", color=MOD_COLORS.get(name, INK) if name else INK, ha="center")
+    T(RGT, y, f"{form['mass']:.4f} Da", size=8.5, color=SUB, ha="right")
+lx = xg + 0.05
+ky = gy0 - len(forms) * 0.27 - 0.1
+for name, kind in (("Carbamidomethyl", "static"), ("Oxidation", "variable"), ("Phospho", "variable")):
+    t = T(lx, ky, name, size=8, color=MOD_COLORS[name], weight="bold")
+    t2 = T(lx + width(t) + 0.05, ky, f"({kind})", size=8, color=SUB)
+    lx += width(t) + width(t2) + 0.17
+
+line(L, 3.2, RGT, 3.2)
+
+# ---------------------------------------------------------------- 5 isotope envelope, 6 fragments (of the edited peptidoform)
+C = D["calc"]
+xe, xf = L, 6.4
+header(xe, 2.75, 5, "pt.isotopic_distribution(peptidoform)", formula_text(C["formula"]))
+ax = AX(xe + 0.1, 0.55, 5.2, 1.45)
+idx = list(range(len(C["envelope"])))
+exact = [e["abundance"] for e in C["envelope"]]
+ax.bar(idx, exact, width=0.6, color=BLUE, alpha=0.9, zorder=2)
+for i, a in zip(idx, exact):
     if a >= 0.05:
-        ax.text(i, max(a, e) + 0.07, f"{a * 100:.0f}%", ha="center", va="bottom", fontsize=S(8), color=SUB)
+        ax.text(i, a + 0.05, f"{a * 100:.0f}%", ha="center", va="bottom", fontsize=S(8), color=SUB)
 for g in (0.25, 0.5, 0.75, 1.0):
     ax.axhline(g, color=HAIR, lw=0.6, zorder=1)
 ax.set_xlim(-0.6, len(idx) - 0.4)
-ax.set_ylim(0, 1.22)
+ax.set_ylim(0, 1.2)
 ax.set_xticks(idx)
-ax.set_xticklabels(["M"] + [f"+{i}" for i in idx[1:]])
-ly = 4.85
-fig.add_artist(plt.Line2D([(xe + 1.95) / W], [(ly + 0.06) / H], marker="s", markersize=8, color=BLUE, transform=fig.transFigure))
-T(xe + 2.07, ly, "from composition", size=8.5, color=INK)
-fig.add_artist(plt.Line2D([(xe + 1.95) / W], [(ly - 0.2) / H], marker="o", markersize=6.5, markerfacecolor="white", markeredgecolor=INK, markeredgewidth=1.2, color=INK, transform=fig.transFigure))
-T(xe + 2.07, ly - 0.26, "averagine, mass only", size=8.5, color=INK)
-T(xe + 1.8, 2.45, "isotope peak (M = monoisotopic)", size=9.5, color=SUB, ha="center")
+ax.set_xticklabels([f"{e['mass'] / D['charge']:.2f}" if i % 2 == 0 else "" for i, e in enumerate(C["envelope"])])
+T(xe + 2.7, 0.05, f"m/z at charge {D['charge']}", size=9.5, color=SUB, ha="center")
 
-# ---------------------------------------------------------------- 5 fragments
-header(xf, 5.55, 5, 'pt.fragment(peptide, ["b", "y"])', f"{len(D['fragments'])} fragment ions at charge 1")
-fw = RGT - xf
-fstep = (fw - 0.3) / len(peptide)
-yl = 4.45
-centres = sequence_row(xf + 0.15, fstep, yl, peptide, size=10.5)
-for cx in centres[:-1]:
-    bx = cx + fstep / 2
-    line(bx, yl + 0.08, bx, yl + 0.32, color=BLUE, lw=1.0)
-    line(bx, yl + 0.32, bx - 0.08, yl + 0.32, color=BLUE, lw=1.0)
-    line(bx, yl + 0.08, bx, yl - 0.13, color=RED, lw=1.0)
-    line(bx, yl - 0.13, bx + 0.08, yl - 0.13, color=RED, lw=1.0)
-ax = AX(xf, 2.95, fw, 1.05)
+header(xf, 2.75, 6, 'pt.fragment(peptidoform, ["b", "y"])', f"{len(C['fragments'])} fragment ions at charge 1")
+fw = RGT - xf - 0.2
+ax = AX(xf + 0.2, 0.55, fw, 1.45)
 ax.spines["bottom"].set_visible(False)
 ax.axhline(0, color=INK, lw=0.8)
-for f in D["fragments"]:
+for f in C["fragments"]:
     up = f["ion"] == "b"
-    ax.vlines(f["mz"], 0, 1 if up else -1, colors=BLUE if up else RED, linewidths=1.2)
-top = max(f["mz"] for f in D["fragments"])
-ax.set_ylim(-1.05, 1.05)
+    ax.vlines(f["mz"], 0, 0.8 if up else -0.8, colors=BLUE if up else RED, linewidths=1.2)
+    if f["position"] % 3 == 0:
+        ax.text(f["mz"], 0.86 if up else -0.86, f"{f['ion']}{f['position']}", ha="center", va="bottom" if up else "top", fontsize=S(7.5), color=BLUE if up else RED)
+top = max(f["mz"] for f in C["fragments"])
+ax.set_ylim(-1.2, 1.2)
 ax.set_xlim(0, top * 1.04)
-ax.set_xticks([500, 1000, 1500])
+ax.set_xticks([500, 1000, 1500, 2000])
 ax.tick_params(axis="x", length=0, pad=3)
-T(xf - 0.08, 2.95 + 1.05 * 0.76, "b", size=10, color=BLUE, weight="bold", ha="right", va="center")
-T(xf - 0.08, 2.95 + 1.05 * 0.24, "y", size=10, color=RED, weight="bold", ha="right", va="center")
-T(xf + fw / 2, 2.45, "fragment m/z", size=9.5, color=SUB, ha="center")
-
-line(L, 2.15, RGT, 2.15)
-
-# ---------------------------------------------------------------- 6 modify
-forms = D["peptidoforms"]
-ser = D["serialized"]
-header(L, 1.7, 6, "pt.modify(peptide, static, variable)", f"{len(forms)} peptidoforms, at most 2 variable modifications each")
-gstep = 0.29
-gx0 = L + 0.05
-gy0 = 0.95
-for k, form in enumerate(forms):
-    y = gy0 - k * 0.27
-    if form["sequence"] == ser["peptidoform"]:
-        fig.add_artist(FancyBboxPatch(((gx0 - 0.08) / W, (y - 0.08) / H), (len(peptide) * gstep + 1.55) / W, 0.25 / H,
-                                      boxstyle="round,pad=0,rounding_size=0.004", facecolor=PANEL, edgecolor="none", transform=fig.transFigure, zorder=0))
-    for i, aa in enumerate(peptide):
-        name = form["mods"].get(str(i))
-        T(gx0 + (i + 0.5) * gstep, y, aa, size=9.5, family=MONO, weight="bold" if name else "regular", color=MOD_COLORS.get(name, INK) if name else INK, ha="center")
-    T(gx0 + len(peptide) * gstep + 1.35, y, f"{form['mass']:.4f} Da", size=8.5, color=SUB, ha="right")
-lx = L + 0.05
-ky = gy0 - len(forms) * 0.27 - 0.08
-for name, kind in (("Carbamidomethyl", "static"), ("Oxidation", "variable"), ("Phospho", "variable")):
-    t = T(lx, ky, f"{name}", size=8.5, color=MOD_COLORS[name], weight="bold")
-    t2 = T(lx + width(t) + 0.05, ky, f"({kind})", size=8.5, color=SUB)
-    lx += width(t) + width(t2) + 0.3
-
-# ---------------------------------------------------------------- 7 serialize
-xs = 6.35
-header(xs, 1.7, 7, "pt.serialize(peptidoform)", "the shaded peptidoform, written back out")
-rows7 = [
-    ("pt.serialize(peptidoform)", ser["proforma"]),
-    (f"pt.parse(peptidoform).set_charge({D['charge']}).serialize()", ser["proforma_charged"]),
-    ("pt.to_ms2_pip(peptidoform)", f"{ser['ms2pip'][0]}  {ser['ms2pip'][1]}"),
-]
-for k, (call, value) in enumerate(rows7):
-    y = 0.95 - k * 0.78
-    T(xs, y + 0.2, call, size=7.5, family=MONO, color=SUB)
-    T(xs, y - 0.04, value, size=8.5, family=MONO, color=INK)
+T(xf + 0.12, 0.55 + 1.45 * 0.72, "b", size=10, color=BLUE, weight="bold", ha="right", va="center")
+T(xf + 0.12, 0.55 + 1.45 * 0.28, "y", size=10, color=RED, weight="bold", ha="right", va="center")
+T(xf + 0.2 + fw / 2, 0.05, "fragment m/z", size=9.5, color=SUB, ha="center")
 
 # ---------------------------------------------------------------- footer: the protein
-line(L, -1.15, RGT, -1.15)
-t = T(L, -1.4, "COMPUTED WITH PEPTACULAR " + D["peptacular_version"] + "  \u00b7  protein = ", size=8.5, weight="bold")
-T(L + width(t), -1.4, D["protein"], size=8.5, color=SUB, family=MONO)
+line(L, -0.25, RGT, -0.25)
+t = T(L, -0.5, "COMPUTED WITH PEPTACULAR " + D["peptacular_version"] + "  \u00b7  protein = ", size=8.5, weight="bold")
+T(L + width(t), -0.5, D["protein"], size=8.5, color=SUB, family=MONO)
 
 out = pathlib.Path(sys.argv[1])
 out.parent.mkdir(parents=True, exist_ok=True)

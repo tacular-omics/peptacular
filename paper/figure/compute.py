@@ -39,6 +39,26 @@ peptides = [
 chosen_index = next(i for i, p in enumerate(peptides) if "C" in p["sequence"])
 peptide = peptides[chosen_index]["sequence"]
 
+# Edit the peptide one call at a time. Each step's ProForma string and mass are recorded.
+EDITS = [
+    ("append_static_mod", "[Carbamidomethyl]@C"),
+    ("append_internal_mod_at_index", 7, "Phospho"),
+    ("append_nterm_mod", "TMT6plex"),
+    ("set_charge", CHARGE),
+]
+annotation = pt.parse(peptide)
+edits = [{"call": "pt.parse(peptide)", "proforma": annotation.serialize(), "mass": pt.mass(annotation)}]
+for name, *args in EDITS:
+    getattr(annotation, name)(*args)
+    edits.append({"call": f".{name}({', '.join(repr(a) for a in args)})", "proforma": annotation.serialize(), "mass": pt.mass(annotation), "mz": pt.mz(annotation)})
+peptidoform = annotation.serialize()
+calc = {
+    "formula": pt.chem_formula(pt.comp(peptidoform)),
+    "mz": pt.mz(peptidoform),
+    "envelope": [{"mass": p.mass, "abundance": p.abundance} for p in pt.isotopic_distribution(peptidoform)],
+    "fragments": [{"ion": str(f.ion_type), "position": f.position, "mz": f.mz} for f in pt.fragment(peptidoform, ion_types=["b", "y"], charges=[1])],
+}
+
 properties = {
     "mass": pt.mass(peptide),
     "mz": pt.mz(peptide, charge=CHARGE),
@@ -90,6 +110,9 @@ stages = {
     "static": STATIC,
     "variable": VARIABLE,
     "peptidoforms": peptidoforms,
+    "edits": edits,
+    "peptidoform": peptidoform,
+    "calc": calc,
     "serialized": serialized,
 }
 (out / "stages.json").write_text(json.dumps(stages, indent=1) + "\n")
