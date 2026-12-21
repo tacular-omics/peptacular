@@ -19,532 +19,178 @@
   {
    "sequence": "[Acetyl]-MAS[Phospho]PEPTIDEK",
    "start": 0,
-   "end": 11,
-   "mass": 1338.54145032633
+   "end": 11
   },
   {
    "sequence": "AVMDCLTSHNQWER",
    "start": 11,
-   "end": 25,
-   "mass": 1688.7399101771298
+   "end": 25
   },
   {
    "sequence": "GLYK",
    "start": 25,
-   "end": 29,
-   "mass": 479.27438393202993
+   "end": 29
   }
  ],
- "chosen_index": 1,
- "peptide": "AVMDCLTSHNQWER",
- "properties": {
-  "mass": 1688.7399101771298,
-  "mz": 845.377231555186,
-  "formula": "C70H108N22O23S2",
-  "pi": 5.21368408203125,
-  "hydrophobicity": 0.42142857142857143
- },
- "envelope": [
+ "chosen_index": 0,
+ "peptide": "[Acetyl]-MAS[Phospho]PEPTIDEK",
+ "edits": [
   {
-   "mass": 1688.7399101772098,
-   "abundance": 1.0
+   "call": "protein[spans[0]]",
+   "proforma": "[Acetyl]-MAS[Phospho]PEPTIDEK"
   },
   {
-   "mass": 1689.7426626368656,
-   "abundance": 0.8744473909033331
+   "call": ".append_internal_mod_at_index(0, \"Oxidation\")",
+   "proforma": "[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK"
   },
   {
-   "mass": 1690.7436061495127,
-   "abundance": 0.5147712421029959
+   "call": ".append_static_mod(\"[TMT6plex]@K\")",
+   "proforma": "<[TMT6plex]@K>[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK"
   },
   {
-   "mass": 1691.7446144253952,
-   "abundance": 0.2265615858443508
-  },
-  {
-   "mass": 1692.7455626086019,
-   "abundance": 0.08132790792710659
-  },
-  {
-   "mass": 1693.7465712478065,
-   "abundance": 0.024758084567297934
-  },
-  {
-   "mass": 1694.7476737843403,
-   "abundance": 0.006562290963273986
-  },
-  {
-   "mass": 1695.7488911771093,
-   "abundance": 0.001542150835984444
+   "call": ".set_charge(2)",
+   "proforma": "<[TMT6plex]@K>[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK/2"
   }
  ],
- "averagine": [
+ "peptidoform": "<[TMT6plex]@K>[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK/2",
+ "calculations": [
   {
-   "mass": 1688.7399101771298,
-   "abundance": 1.0
+   "call": "peptidoform.neutral_mass()",
+   "value": "1583.6993 Da"
   },
   {
-   "mass": 1689.74279580431,
-   "abundance": 0.9003859000200671
+   "call": "pt.mz(peptidoform)",
+   "value": "792.8569"
   },
   {
-   "mass": 1690.7446227536775,
-   "abundance": 0.4949200399706273
-  },
-  {
-   "mass": 1691.7462549513675,
-   "abundance": 0.20196594763720335
-  },
-  {
-   "mass": 1692.747891394796,
-   "abundance": 0.06645386556064758
-  },
-  {
-   "mass": 1693.7496037881579,
-   "abundance": 0.018437194981780255
-  },
-  {
-   "mass": 1694.7514020276624,
-   "abundance": 0.00444143505631491
+   "call": "pt.chem_formula(pt.comp(peptidoform))",
+   "formula": "C61[13C4]H109N13[15N]O27PS"
   }
  ],
  "fragments": [
   {
    "ion": "b",
    "position": 1,
-   "mz": 72.044390251721
+   "mz": 190.053241555121
   },
   {
    "ion": "b",
    "position": 2,
-   "mz": 171.11280416582102
+   "mz": 261.0903553402209
   },
   {
    "ion": "b",
    "position": 3,
-   "mz": 302.15328925432095
+   "mz": 428.08871474492094
   },
   {
    "ion": "b",
    "position": 4,
-   "mz": 417.18023227862096
+   "mz": 525.141478594521
   },
   {
    "ion": "b",
    "position": 5,
-   "mz": 520.1894172381211
+   "mz": 654.1840716833211
   },
   {
    "ion": "b",
    "position": 6,
-   "mz": 633.2734812166211
+   "mz": 751.2368355329211
   },
   {
    "ion": "b",
    "position": 7,
-   "mz": 734.3211596858212
+   "mz": 852.2845140021211
   },
   {
    "ion": "b",
    "position": 8,
-   "mz": 821.3531880905211
+   "mz": 965.3685779806211
   },
   {
    "ion": "b",
    "position": 9,
-   "mz": 958.4120999490211
+   "mz": 1080.3955210049212
   },
   {
    "ion": "b",
    "position": 10,
-   "mz": 1072.455027390421
+   "mz": 1209.4381140937212
   },
   {
    "ion": "b",
    "position": 11,
-   "mz": 1200.513604896221
-  },
-  {
-   "ion": "b",
-   "position": 12,
-   "mz": 1386.592917846921
-  },
-  {
-   "ion": "b",
-   "position": 13,
-   "mz": 1515.635510935721
-  },
-  {
-   "ion": "b",
-   "position": 14,
-   "mz": 1671.7366219597209
+   "mz": 1566.696009108921
   },
   {
    "ion": "y",
    "position": 1,
-   "mz": 175.118952174651
+   "mz": 376.27573616585096
   },
   {
    "ion": "y",
    "position": 2,
-   "mz": 304.161545263451
+   "mz": 505.31832925465096
   },
   {
    "ion": "y",
    "position": 3,
-   "mz": 490.240858214151
+   "mz": 620.3452722789511
   },
   {
    "ion": "y",
    "position": 4,
-   "mz": 618.2994357199511
+   "mz": 733.429336257451
   },
   {
    "ion": "y",
    "position": 5,
-   "mz": 732.3423631613512
+   "mz": 834.4770147266511
   },
   {
    "ion": "y",
    "position": 6,
-   "mz": 869.4012750198511
+   "mz": 931.5297785762509
   },
   {
    "ion": "y",
    "position": 7,
-   "mz": 956.4333034245511
+   "mz": 1060.572371665051
   },
   {
    "ion": "y",
    "position": 8,
-   "mz": 1057.480981893751
+   "mz": 1157.625135514651
   },
   {
    "ion": "y",
    "position": 9,
-   "mz": 1170.565045872251
+   "mz": 1324.623494919351
   },
   {
    "ion": "y",
    "position": 10,
-   "mz": 1273.574230831751
+   "mz": 1395.660608704451
   },
   {
    "ion": "y",
    "position": 11,
-   "mz": 1388.601173856051
-  },
-  {
-   "ion": "y",
-   "position": 12,
-   "mz": 1519.641658944551
-  },
-  {
-   "ion": "y",
-   "position": 13,
-   "mz": 1618.7100728586508
-  },
-  {
-   "ion": "y",
-   "position": 14,
-   "mz": 1689.7471866437509
+   "mz": 1584.706573792951
   }
  ],
- "static": {
-  "C": [
-   "Carbamidomethyl"
-  ]
- },
- "variable": {
-  "M": [
-   "Oxidation"
-  ],
-  "S": [
-   "Phospho"
-  ],
-  "T": [
-   "Phospho"
-  ]
- },
- "peptidoforms": [
+ "written": [
   {
-   "sequence": "AVMDC[Carbamidomethyl]LTSHNQWER",
-   "mods": {
-    "4": "Carbamidomethyl"
-   },
-   "mass": 1745.7613741771297
+   "call": "peptidoform.serialize()",
+   "value": "<[TMT6plex]@K>[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK/2"
   },
   {
-   "sequence": "AVM[Oxidation]DC[Carbamidomethyl]LTSHNQWER",
-   "mods": {
-    "2": "Oxidation",
-    "4": "Carbamidomethyl"
-   },
-   "mass": 1761.7562891771297
+   "call": "pt.condense_static_mods(peptidoform)",
+   "value": "[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK[TMT6plex]/2"
   },
   {
-   "sequence": "AVMDC[Carbamidomethyl]LTS[Phospho]HNQWER",
-   "mods": {
-    "4": "Carbamidomethyl",
-    "7": "Phospho"
-   },
-   "mass": 1825.7277051771298
-  },
-  {
-   "sequence": "AVMDC[Carbamidomethyl]LT[Phospho]SHNQWER",
-   "mods": {
-    "4": "Carbamidomethyl",
-    "6": "Phospho"
-   },
-   "mass": 1825.7277051771298
-  },
-  {
-   "sequence": "AVM[Oxidation]DC[Carbamidomethyl]LTS[Phospho]HNQWER",
-   "mods": {
-    "2": "Oxidation",
-    "4": "Carbamidomethyl",
-    "7": "Phospho"
-   },
-   "mass": 1841.7226201771298
-  },
-  {
-   "sequence": "AVM[Oxidation]DC[Carbamidomethyl]LT[Phospho]SHNQWER",
-   "mods": {
-    "2": "Oxidation",
-    "4": "Carbamidomethyl",
-    "6": "Phospho"
-   },
-   "mass": 1841.7226201771298
-  },
-  {
-   "sequence": "AVMDC[Carbamidomethyl]LT[Phospho]S[Phospho]HNQWER",
-   "mods": {
-    "4": "Carbamidomethyl",
-    "6": "Phospho",
-    "7": "Phospho"
-   },
-   "mass": 1905.6940361771299
+   "call": "pt.strip_mods(peptidoform)",
+   "value": "MASPEPTIDEK"
   }
- ],
- "edits": [
-  {
-   "call": "pt.parse(peptide)",
-   "proforma": "AVMDCLTSHNQWER",
-   "mass": 1688.7399101771298
-  },
-  {
-   "call": ".append_static_mod('[Carbamidomethyl]@C')",
-   "proforma": "<[Carbamidomethyl]@C>AVMDCLTSHNQWER",
-   "mass": 1745.7613741771297,
-   "mz": 1745.7613741771297
-  },
-  {
-   "call": ".append_internal_mod_at_index(7, 'Phospho')",
-   "proforma": "<[Carbamidomethyl]@C>AVMDCLTS[Phospho]HNQWER",
-   "mass": 1825.7277051771298,
-   "mz": 1825.7277051771298
-  },
-  {
-   "call": ".append_nterm_mod('TMT6plex')",
-   "proforma": "<[Carbamidomethyl]@C>[TMT6plex]-AVMDCLTS[Phospho]HNQWER",
-   "mass": 2054.89063717713,
-   "mz": 2054.89063717713
-  },
-  {
-   "call": ".set_charge(2)",
-   "proforma": "<[Carbamidomethyl]@C>[TMT6plex]-AVMDCLTS[Phospho]HNQWER/2",
-   "mass": 2056.905190110372,
-   "mz": 1028.452595055186
-  }
- ],
- "peptidoform": "<[Carbamidomethyl]@C>[TMT6plex]-AVMDCLTS[Phospho]HNQWER/2",
- "calc": {
-  "formula": "C80[13C4]H134N24[15N]O29PS2",
-  "mz": 1028.452595055186,
-  "envelope": [
-   {
-    "mass": 2056.905189847832,
-    "abundance": 1.0
-   },
-   {
-    "mass": 2057.907979749465,
-    "abundance": 0.9951871676256445
-   },
-   {
-    "mass": 2058.9092711814187,
-    "abundance": 0.6393719797283173
-   },
-   {
-    "mass": 2059.9104848499132,
-    "abundance": 0.3070563994051169
-   },
-   {
-    "mass": 2060.911625710125,
-    "abundance": 0.12011906343409434
-   },
-   {
-    "mass": 2061.912794296472,
-    "abundance": 0.03990870873198988
-   },
-   {
-    "mass": 2062.914024444607,
-    "abundance": 0.011572920295841638
-   },
-   {
-    "mass": 2063.915337585995,
-    "abundance": 0.0029844557528174234
-   }
-  ],
-  "fragments": [
-   {
-    "ion": "b",
-    "position": 1,
-    "mz": 301.207322251721
-   },
-   {
-    "ion": "b",
-    "position": 2,
-    "mz": 400.275736165821
-   },
-   {
-    "ion": "b",
-    "position": 3,
-    "mz": 531.3162212543211
-   },
-   {
-    "ion": "b",
-    "position": 4,
-    "mz": 646.3431642786211
-   },
-   {
-    "ion": "b",
-    "position": 5,
-    "mz": 806.3738132381212
-   },
-   {
-    "ion": "b",
-    "position": 6,
-    "mz": 919.4578772166211
-   },
-   {
-    "ion": "b",
-    "position": 7,
-    "mz": 1020.5055556858212
-   },
-   {
-    "ion": "b",
-    "position": 8,
-    "mz": 1187.503915090521
-   },
-   {
-    "ion": "b",
-    "position": 9,
-    "mz": 1324.5628269490212
-   },
-   {
-    "ion": "b",
-    "position": 10,
-    "mz": 1438.605754390421
-   },
-   {
-    "ion": "b",
-    "position": 11,
-    "mz": 1566.664331896221
-   },
-   {
-    "ion": "b",
-    "position": 12,
-    "mz": 1752.743644846921
-   },
-   {
-    "ion": "b",
-    "position": 13,
-    "mz": 1881.786237935721
-   },
-   {
-    "ion": "b",
-    "position": 14,
-    "mz": 2037.8873489597208
-   },
-   {
-    "ion": "y",
-    "position": 1,
-    "mz": 175.118952174651
-   },
-   {
-    "ion": "y",
-    "position": 2,
-    "mz": 304.161545263451
-   },
-   {
-    "ion": "y",
-    "position": 3,
-    "mz": 490.240858214151
-   },
-   {
-    "ion": "y",
-    "position": 4,
-    "mz": 618.2994357199511
-   },
-   {
-    "ion": "y",
-    "position": 5,
-    "mz": 732.342363161351
-   },
-   {
-    "ion": "y",
-    "position": 6,
-    "mz": 869.4012750198511
-   },
-   {
-    "ion": "y",
-    "position": 7,
-    "mz": 1036.399634424551
-   },
-   {
-    "ion": "y",
-    "position": 8,
-    "mz": 1137.4473128937511
-   },
-   {
-    "ion": "y",
-    "position": 9,
-    "mz": 1250.5313768722513
-   },
-   {
-    "ion": "y",
-    "position": 10,
-    "mz": 1410.562025831751
-   },
-   {
-    "ion": "y",
-    "position": 11,
-    "mz": 1525.588968856051
-   },
-   {
-    "ion": "y",
-    "position": 12,
-    "mz": 1656.6294539445512
-   },
-   {
-    "ion": "y",
-    "position": 13,
-    "mz": 1755.697867858651
-   },
-   {
-    "ion": "y",
-    "position": 14,
-    "mz": 2055.8979136437506
-   }
-  ]
- },
- "serialized": {
-  "peptidoform": "AVM[Oxidation]DC[Carbamidomethyl]LTS[Phospho]HNQWER",
-  "proforma": "AVM[Oxidation]DC[Carbamidomethyl]LTS[Phospho]HNQWER",
-  "proforma_charged": "AVM[Oxidation]DC[Carbamidomethyl]LTS[Phospho]HNQWER/2",
-  "ms2pip": [
-   "AVMDCLTSHNQWER",
-   "3|Oxidation|5|Carbamidomethyl|8|Phospho"
-  ]
- }
+ ]
 }
