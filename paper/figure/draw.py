@@ -183,7 +183,7 @@ base = D["edits"][0]["state"]
 # ---------------------------------------------------------------- title
 t = T(L, 7.85, "pep", size=34, color=BLUE, weight="bold")
 T(L + width(t), 7.85, "tacular", size=34, color=RED, weight="bold")
-T(L, 7.47, "Parse a ProForma peptide, calculate on it, modify it and write it back out. Every call reads the modifications.", size=12, color=INK)
+T(L, 7.47, "Parse a ProForma peptide, calculate on it, modify it and write it back out.", size=12, color=INK)
 
 # ---------------------------------------------------------------- 1 parse: the call, its input string, and the annotation it returns
 header(L, 6.95, 1, "Parse", "a ProForma string becomes an annotation")
@@ -226,22 +226,11 @@ ax.set_xticks(idx)
 ax.set_xticklabels(["M"] + [f"+{i}" for i in idx[1:]])
 T(xi + 1.42, 2.98, f"isotope peak, M = {env[0]['mass']:.2f} Da", size=8.5, color=SUB, ha="center")
 
-# fragments: a ladder on the sequence above a mirrored stick spectrum
+# fragments: a mirrored stick spectrum, b ions up and y ions down
 xf = 7.15
 T(xf, 5.1, 'pt.fragment(peptide, ["b", "y"])', size=8, family=MONO, color=BLUE, weight="bold")
-n = len(residues)
-tile = 0.27
-lx0 = xf + 0.55
-ly = 4.62
-ribbon(lx0, ly, residues, base["sites"], base["nterm"], None, tile=tile, size=8.5)
-pitch = tile * 1.12
-for i in range(1, n):
-    bx = lx0 + i * pitch - (pitch - tile) / 2
-    line(bx, ly + tile / 2 + 0.02, bx, ly + tile / 2 + 0.12, color=BLUE, lw=1.0)
-    line(bx, ly + tile / 2 + 0.12, bx - 0.07, ly + tile / 2 + 0.12, color=BLUE, lw=1.0)
-    line(bx, ly - tile / 2 - 0.02, bx, ly - tile / 2 - 0.12, color=RED, lw=1.0)
-    line(bx, ly - tile / 2 - 0.12, bx + 0.07, ly - tile / 2 - 0.12, color=RED, lw=1.0)
-ax = AX(xf + 0.3, 3.4, RGT - xf - 0.3, 0.95)
+FH = 1.45
+ax = AX(xf + 0.3, 3.4, RGT - xf - 0.3, FH)
 ax.spines["bottom"].set_visible(False)
 ax.axhline(0, color=INK, lw=0.8)
 frags = D["fragments"]
@@ -256,8 +245,8 @@ ax.set_ylim(-1.1, 1.1)
 ax.set_xlim(0, max(f["mz"] for f in frags) * 1.05)
 ax.set_xticks([400, 800, 1200])
 ax.tick_params(axis="x", length=0, pad=2)
-T(xf + 0.22, 3.4 + 0.95 * 0.73, "b", size=9.5, color=BLUE, weight="bold", ha="right", va="center")
-T(xf + 0.22, 3.4 + 0.95 * 0.27, "y", size=9.5, color=RED, weight="bold", ha="right", va="center")
+T(xf + 0.22, 3.4 + FH * 0.73, "b", size=9.5, color=BLUE, weight="bold", ha="right", va="center")
+T(xf + 0.22, 3.4 + FH * 0.27, "y", size=9.5, color=RED, weight="bold", ha="right", va="center")
 n_phos = sum("Phospho" in f["carries"] for f in frags)
 fig.add_artist(plt.Line2D([(xf + 0.4) / W], [3.05 / H], marker="o", markersize=4.2, color=MODC["Phospho"], transform=fig.transFigure))
 T(xf + 0.5, 2.98, f"{n_phos} of {len(frags)} ions carry the phosphate", size=8.5, color=SUB)
