@@ -98,11 +98,12 @@ def AX(x, y, w, h):
     return ax
 
 
-def header(x, y, n, call, note):
+def header(x, y, n, title, note):
+    """Panel heading: number, a one-word title and a short note on one line. Code goes below."""
     fig.add_artist(plt.Line2D([(x + 0.14) / W], [(y + 0.07) / H], marker="o", markersize=15, color=INK, transform=fig.transFigure))
     T(x + 0.14, y + 0.07, str(n), size=10, color="white", weight="bold", ha="center", va="center")
-    T(x + 0.38, y, call, size=9.5, color=BLUE, weight="bold", family=MONO)
-    T(x, y - 0.3, note, size=10, color=SUB)
+    t = T(x + 0.38, y, title, size=12, color=INK, weight="bold")
+    T(x + 0.38 + width(t) + 0.18, y, note, size=10, color=SUB)
 
 
 def char_width(size):
@@ -185,9 +186,8 @@ T(L + width(t), 7.85, "tacular", size=34, color=RED, weight="bold")
 T(L, 7.47, "Parse a ProForma peptide, calculate on it, modify it and write it back out. Every call reads the modifications.", size=12, color=INK)
 
 # ---------------------------------------------------------------- 1 parse: the call, its input string, and the annotation it returns
-yr = 6.55
-fig.add_artist(plt.Line2D([(L + 0.14) / W], [(yr) / H], marker="o", markersize=15, color=INK, transform=fig.transFigure))
-T(L + 0.14, yr, "1", size=10, color="white", weight="bold", ha="center", va="center")
+header(L, 6.95, 1, "Parse", "a ProForma string becomes an annotation")
+yr = 6.38
 t = T(L + 0.38, yr - 0.07, "peptide = pt.parse(", size=9.5, family=MONO, color=BLUE, weight="bold")
 x = L + 0.38 + width(t)
 t = T(x, yr - 0.07, '"', size=9.5, family=MONO, color=INK)
@@ -200,10 +200,10 @@ line(ax0, yr, ax0 + 0.45, yr, color=SUB, lw=1.2)
 fig.add_artist(plt.Line2D([(ax0 + 0.45) / W], [yr / H], marker=">", markersize=7, color=SUB, transform=fig.transFigure))
 ribbon(ax0 + 0.85, yr, residues, base["sites"], base["nterm"], None, tile=0.34, size=11, tags=True)
 
-line(L, 6.05, RGT, 6.05)
+line(L, 5.95, RGT, 5.95)
 
 # ---------------------------------------------------------------- 2 calculate
-header(L, 5.7, 2, "mass, mz, comp, isotopic_distribution, fragment", "every result counts both modifications")
+header(L, 5.6, 2, "Calculate", "every result counts both modifications")
 for k, c in enumerate(D["calculations"]):
     y = 4.85 - k * 0.87
     T(L + 0.38, y + 0.21, c["call"].replace("pt.chem_formula(pt.comp(peptide))", "pt.comp(peptide)"), size=8, family=MONO, color=BLUE, weight="bold")
@@ -268,8 +268,8 @@ line(L, 2.7, RGT, 2.7)
 # ---------------------------------------------------------------- 3 modify (tiles) -> 4 serialize (text), one row per edit
 edits = D["edits"]
 xs = 5.6
-header(L, 2.35, 3, "peptide", "edited in place by chained method calls")
-header(xs, 2.35, 4, "peptide.serialize()", "the ProForma string after each edit")
+header(L, 2.25, 3, "Modify", "edited in place by chained methods")
+header(xs, 2.25, 4, "Serialize", "written back to ProForma after each edit")
 for k in range(1, len(edits)):
     e, prev = edits[k], edits[k - 1]
     y = 1.45 - (k - 1) * 0.72
@@ -280,6 +280,7 @@ for k in range(1, len(edits)):
     a0 = end + (0.32 if st["charge"] else 0.1)
     line(a0, y, xs + 0.2, y, color=FAINT, lw=1.1)
     fig.add_artist(plt.Line2D([(xs + 0.25) / W], [y / H], marker=">", markersize=6, color=FAINT, transform=fig.transFigure))
+    T(xs + 0.38, y + 0.21, "peptide.serialize()", size=8, family=MONO, color=BLUE, weight="bold")
     proforma(xs + 0.38, y - 0.07, e["proforma"], size=8.5, new=changed(prev["proforma"], e["proforma"]))
 
 # ---------------------------------------------------------------- footer
