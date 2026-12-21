@@ -203,7 +203,7 @@ ribbon(ax0 + 0.85, yr, residues, base["sites"], base["nterm"], None, tile=0.34, 
 line(L, 5.95, RGT, 5.95)
 
 # ---------------------------------------------------------------- 2 calculate
-header(L, 5.6, 2, "Calculate", "modifications are looked up in Unimod only when a value needs them")
+header(L, 5.6, 2, "Calculate", "mass, m/z, composition, isotopic distribution and fragment ions")
 for k, c in enumerate(D["calculations"]):
     y = 4.85 - k * 0.87
     T(L + 0.38, y + 0.21, c["call"].replace("pt.chem_formula(pt.comp(peptide))", "pt.comp(peptide)"), size=8, family=MONO, color=BLUE, weight="bold")
