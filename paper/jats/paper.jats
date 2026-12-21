@@ -100,17 +100,19 @@ a Creative Commons Attribution 4.0 International License (CC BY
   to any other
   (<xref alt="[fig:workflow]" rid="figU003Aworkflow">[fig:workflow]</xref>).</p>
   <fig>
-    <caption><p>One peptide followed through peptacular, each panel
-    headed by the calls that produced it. A ProForma string with an
-    N-terminal acetylation and a phosphorylation is parsed into an
-    annotation (1). Its monoisotopic mass, m/z at charge 2 and elemental
-    composition include both modifications (2). Chained method calls
-    edit the annotation in place, adding an oxidation, a fixed TMT6plex
-    rule on lysine and a charge state, and the ProForma string after
-    each call shows the change (3). The edited annotation is written
-    back out as ProForma, with the fixed rule applied to its residue,
-    and as the bare residue sequence (4). Every value was computed with
-    peptacular 5.2.0 by
+    <caption><p>One peptide followed through peptacular. Each
+    modification keeps one colour in residue tiles, plots and ProForma
+    text. A ProForma string with an N-terminal acetylation and a
+    phosphoserine is parsed into an annotation (1). Its monoisotopic
+    mass, m/z at charge 2, elemental composition, isotope envelope and b
+    and y fragment ions all include both modifications, and the dots
+    mark the fragment ions that contain the phosphoserine (2). Chained
+    method calls edit the annotation in place, adding an oxidation, a
+    fixed TMT6plex rule on lysine and a charge state, and the shaded
+    text is what each call added to the ProForma string (3). The edited
+    annotation is written back out as ProForma, with the fixed rule
+    applied to its residue, and as the bare residue sequence (4). Every
+    value was computed with peptacular 5.2.0 by
     <monospace>paper/figure/compute.py</monospace>.<styled-content id="figU003Aworkflow"></styled-content></p></caption>
     <graphic mimetype="image" mime-subtype="png" xlink:href="workflow.png" />
   </fig>

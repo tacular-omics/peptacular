@@ -37,10 +37,37 @@ calculations = [
     {"call": "pt.chem_formula(pt.comp(peptide))", "formula": pt.chem_formula(pt.comp(peptide))},
 ]
 
-edits = [{"call": "", "proforma": peptide.serialize()}]
+n = len(peptide.stripped_sequence)
+envelope = [{"mass": p.mass, "abundance": p.abundance} for p in pt.isotopic_distribution(peptide)]
+
+
+def carried(ion, position):
+    """Names of the modifications on the residues a b or y ion contains."""
+    covered = range(position) if ion == "b" else range(n - position, n)
+    names = [m["name"] for m in mods if m["index"] in covered or (m["index"] < 0 and ion == "b")]
+    return names
+
+
+fragments = [
+    {"ion": str(f.ion_type), "position": f.position, "mz": f.mz, "carries": carried(str(f.ion_type), f.position)}
+    for f in pt.fragment(peptide, ion_types=["b", "y"], charges=[1])
+]
+
+def state(annotation):
+    """Which residues carry which modification, read back from the annotation itself."""
+    sites = {str(i): next(iter(m)).value.tags[0].name for i, m in annotation.internal_mods.items()}
+    for rule in annotation.static_mods or []:
+        name = rule.value.modifications[0].tags[0].name if hasattr(rule.value.modifications[0], "tags") else str(rule.value.modifications[0])
+        for i in rule.value.find_indexes(annotation.stripped_sequence):
+            sites.setdefault(str(i), name)
+    nterm = next(iter(annotation.nterm_mods)).value.tags[0].name if annotation.nterm_mods else None
+    return {"sites": sites, "nterm": nterm, "charge": annotation.charge}
+
+
+edits = [{"call": "", "proforma": peptide.serialize(), "state": state(peptide)}]
 for name, *args in EDITS:
     getattr(peptide, name)(*args)
-    edits.append({"call": f".{name}({', '.join(json.dumps(a) for a in args)})", "proforma": peptide.serialize()})
+    edits.append({"call": f".{name}({', '.join(json.dumps(a) for a in args)})", "proforma": peptide.serialize(), "state": state(peptide)})
 
 written = [
     {"call": "peptide.serialize()", "value": peptide.serialize()},
@@ -55,8 +82,10 @@ stages = {
     "mods": mods,
     "charge": CHARGE,
     "calculations": calculations,
+    "envelope": envelope,
+    "fragments": fragments,
     "edits": edits,
     "written": written,
 }
 (out / "stages.json").write_text(json.dumps(stages, indent=1) + "\n")
-print(f"peptacular {pt.__version__}: {len(mods)} modifications, {len(edits) - 1} edits")
+print(f"peptacular {pt.__version__}: {len(mods)} modifications, {len(envelope)} isotope peaks, {len(fragments)} fragments, {len(edits) - 1} edits")
