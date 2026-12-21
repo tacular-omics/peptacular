@@ -253,20 +253,7 @@
    }
   },
   {
-   "call": ".append_static_mod(\"[TMT6plex]@K\")",
-   "proforma": "<[TMT6plex]@K>[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK",
-   "state": {
-    "sites": {
-     "2": "Phospho",
-     "0": "Oxidation",
-     "10": "TMT6plex"
-    },
-    "nterm": "Acetyl",
-    "charge": null
-   }
-  },
-  {
-   "call": ".set_charge(2)",
+   "call": ".append_static_mod(\"[TMT6plex]@K\").set_charge(2)",
    "proforma": "<[TMT6plex]@K>[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK/2",
    "state": {
     "sites": {

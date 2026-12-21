@@ -107,12 +107,12 @@ a Creative Commons Attribution 4.0 International License (CC BY
     mass, m/z at charge 2, elemental composition, isotope envelope and b
     and y fragment ions all include both modifications, and the dots
     mark the fragment ions that contain the phosphoserine (2). Chained
-    method calls edit the annotation in place, adding an oxidation, a
-    fixed TMT6plex rule on lysine and a charge state, and the shaded
-    text is what each call added to the ProForma string (3). The edited
-    annotation is written back out as ProForma, with the fixed rule
-    applied to its residue, and as the bare residue sequence (4). Every
-    value was computed with peptacular 5.2.0 by
+    method calls edit the annotation in place, first adding an oxidation
+    and then a fixed TMT6plex rule on lysine and a charge state, and the
+    outlined tiles are what each call added (3). The edited annotation
+    is written back out as ProForma, with the fixed rule applied to its
+    residue, and as the bare residue sequence (4). Every value was
+    computed with peptacular 5.2.0 by
     <monospace>paper/figure/compute.py</monospace>.<styled-content id="figU003Aworkflow"></styled-content></p></caption>
     <graphic mimetype="image" mime-subtype="png" xlink:href="workflow.png" />
   </fig>

@@ -17,11 +17,10 @@ import peptacular as pt
 
 SEQUENCE = "[Acetyl]-MAS[Phospho]PEPTIDEK"
 CHARGE = 2
-# Each edit is a method name and its arguments, applied in place to the parsed peptide.
+# Each edit is a chain of (method name, arguments) applied in place to the parsed peptide.
 EDITS = [
-    ("append_internal_mod_at_index", 0, "Oxidation"),
-    ("append_static_mod", "[TMT6plex]@K"),
-    ("set_charge", CHARGE),
+    [("append_internal_mod_at_index", 0, "Oxidation")],
+    [("append_static_mod", "[TMT6plex]@K"), ("set_charge", CHARGE)],
 ]
 
 out = pathlib.Path(sys.argv[1])
@@ -65,9 +64,11 @@ def state(annotation):
 
 
 edits = [{"call": "", "proforma": peptide.serialize(), "state": state(peptide)}]
-for name, *args in EDITS:
-    getattr(peptide, name)(*args)
-    edits.append({"call": f".{name}({', '.join(json.dumps(a) for a in args)})", "proforma": peptide.serialize(), "state": state(peptide)})
+for chain in EDITS:
+    for name, *args in chain:
+        getattr(peptide, name)(*args)
+    call = "".join(f".{name}({', '.join(json.dumps(a) for a in args)})" for name, *args in chain)
+    edits.append({"call": call, "proforma": peptide.serialize(), "state": state(peptide)})
 
 written = [
     {"call": "peptide.serialize()", "value": peptide.serialize()},

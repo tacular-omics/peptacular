@@ -48,7 +48,7 @@ SUPER = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 # One colour per modification, used for its residue tile, its tag, its ions and its ProForma text.
 MODC = {"Acetyl": "#0E9F8E", "Phospho": "#E8710A", "Oxidation": "#7C3AED", "TMT6plex": "#DB2777"}
 
-W, H = 12.0, 12.9
+W, H = 12.0, 8.8
 # The figure prints at about 5.4 in wide on a JOSS page (45% of W), so text below 12 pt
 # is enlarged by FS to stay legible there. Headers, titles and big numbers are not.
 FS = 1.3
@@ -184,32 +184,32 @@ residues = D["residues"]
 base = D["edits"][0]["state"]
 
 # ---------------------------------------------------------------- title
-t = T(L, 12.45, "pep", size=34, color=BLUE, weight="bold")
-T(L + width(t), 12.45, "tacular", size=34, color=RED, weight="bold")
-T(L, 12.05, "Parse a ProForma peptide, calculate on it, modify it and write it back out. Every call reads the modifications.", size=12, color=INK)
+t = T(L, 8.5, "pep", size=34, color=BLUE, weight="bold")
+T(L + width(t), 8.5, "tacular", size=34, color=RED, weight="bold")
+T(L, 8.12, "Parse a ProForma peptide, calculate on it, modify it and write it back out. Every call reads the modifications.", size=12, color=INK)
 
 # ---------------------------------------------------------------- 1 parse
-header(L, 11.35, 1, "peptide = pt.parse(sequence)", f"{len(residues)} residues, {len(D['mods'])} modifications, resolved against Unimod when a calculation needs them")
-yr = 10.05
+header(L, 7.5, 1, "peptide = pt.parse(sequence)", f"{len(residues)} residues, {len(D['mods'])} modifications")
+yr = 6.55
 end = proforma(L + 0.38, yr - 0.08, D["sequence"], size=11)
 ax0 = end + 0.35
 line(ax0, yr, ax0 + 0.6, yr, color=SUB, lw=1.2)
 fig.add_artist(plt.Line2D([(ax0 + 0.6) / W], [yr / H], marker=">", markersize=7, color=SUB, transform=fig.transFigure))
-ribbon(ax0 + 1.15, yr, residues, base["sites"], base["nterm"], None, tile=0.46, size=14, tags=True)
+ribbon(ax0 + 1.15, yr, residues, base["sites"], base["nterm"], None, tile=0.42, size=13, tags=True)
 
-line(L, 9.45, RGT, 9.45)
+line(L, 6.05, RGT, 6.05)
 
 # ---------------------------------------------------------------- 2 calculate
-header(L, 9.05, 2, "mass, mz, comp, isotopic_distribution, fragment", "every result counts both modifications")
+header(L, 5.7, 2, "mass, mz, comp, isotopic_distribution, fragment", "every result counts both modifications")
 for k, c in enumerate(D["calculations"]):
-    y = 8.2 - k * 0.66
-    T(L + 0.38, y + 0.22, c["call"].replace("pt.chem_formula(pt.comp(peptide))", "pt.comp(peptide)"), size=8, family=MONO, color=BLUE, weight="bold")
+    y = 4.9 - k * 0.6
+    T(L + 0.38, y + 0.21, c["call"].replace("pt.chem_formula(pt.comp(peptide))", "pt.comp(peptide)"), size=8, family=MONO, color=BLUE, weight="bold")
     T(L + 0.38, y - 0.08, c.get("value") or formula_text(c["formula"]), size=12, color=INK, weight="medium")
 
 # isotope envelope
 xi = 3.75
-T(xi, 8.42, "pt.isotopic_distribution(peptide)", size=8, family=MONO, color=BLUE, weight="bold")
-ax = AX(xi, 6.35, 2.85, 1.75)
+T(xi, 5.1, "pt.isotopic_distribution(peptide)", size=8, family=MONO, color=BLUE, weight="bold")
+ax = AX(xi, 3.4, 2.85, 1.45)
 env = D["envelope"]
 idx = list(range(len(env)))
 ab = [e["abundance"] for e in env]
@@ -218,19 +218,19 @@ for i, a in zip(idx, ab):
     if a >= 0.05:
         ax.text(i, a + 0.04, f"{a * 100:.0f}", ha="center", va="bottom", fontsize=S(7.5), color=SUB)
 ax.set_xlim(-0.6, len(idx) - 0.4)
-ax.set_ylim(0, 1.18)
+ax.set_ylim(0, 1.2)
 ax.set_xticks(idx)
 ax.set_xticklabels(["M"] + [f"+{i}" for i in idx[1:]])
-T(xi + 1.42, 5.92, f"isotope peak, M = {env[0]['mass']:.2f} Da", size=8.5, color=SUB, ha="center")
+T(xi + 1.42, 2.98, f"isotope peak, M = {env[0]['mass']:.2f} Da", size=8.5, color=SUB, ha="center")
 
 # fragments: a ladder on the sequence above a mirrored stick spectrum
 xf = 7.15
-T(xf, 8.42, 'pt.fragment(peptide, ["b", "y"])', size=8, family=MONO, color=BLUE, weight="bold")
+T(xf, 5.1, 'pt.fragment(peptide, ["b", "y"])', size=8, family=MONO, color=BLUE, weight="bold")
 n = len(residues)
 tile = 0.27
 lx0 = xf + 0.55
-ly = 7.92
-lend = ribbon(lx0, ly, residues, base["sites"], base["nterm"], None, tile=tile, size=8.5)
+ly = 4.62
+ribbon(lx0, ly, residues, base["sites"], base["nterm"], None, tile=tile, size=8.5)
 pitch = tile * 1.12
 for i in range(1, n):
     bx = lx0 + i * pitch - (pitch - tile) / 2
@@ -238,7 +238,7 @@ for i in range(1, n):
     line(bx, ly + tile / 2 + 0.12, bx - 0.07, ly + tile / 2 + 0.12, color=BLUE, lw=1.0)
     line(bx, ly - tile / 2 - 0.02, bx, ly - tile / 2 - 0.12, color=RED, lw=1.0)
     line(bx, ly - tile / 2 - 0.12, bx + 0.07, ly - tile / 2 - 0.12, color=RED, lw=1.0)
-ax = AX(xf + 0.3, 6.35, RGT - xf - 0.3, 1.2)
+ax = AX(xf + 0.3, 3.4, RGT - xf - 0.3, 0.95)
 ax.spines["bottom"].set_visible(False)
 ax.axhline(0, color=INK, lw=0.8)
 frags = D["fragments"]
@@ -253,47 +253,41 @@ ax.set_ylim(-1.1, 1.1)
 ax.set_xlim(0, max(f["mz"] for f in frags) * 1.05)
 ax.set_xticks([400, 800, 1200])
 ax.tick_params(axis="x", length=0, pad=2)
-T(xf + 0.22, 6.35 + 1.2 * 0.73, "b", size=9.5, color=BLUE, weight="bold", ha="right", va="center")
-T(xf + 0.22, 6.35 + 1.2 * 0.27, "y", size=9.5, color=RED, weight="bold", ha="right", va="center")
+T(xf + 0.22, 3.4 + 0.95 * 0.73, "b", size=9.5, color=BLUE, weight="bold", ha="right", va="center")
+T(xf + 0.22, 3.4 + 0.95 * 0.27, "y", size=9.5, color=RED, weight="bold", ha="right", va="center")
 n_phos = sum("Phospho" in f["carries"] for f in frags)
-fig.add_artist(plt.Line2D([(xf + 0.4) / W], [(5.99) / H], marker="o", markersize=4.2, color=MODC["Phospho"], transform=fig.transFigure))
-T(xf + 0.5, 5.92, f"{n_phos} of {len(frags)} ions carry the phosphate", size=8.5, color=SUB)
-T(RGT, 5.92, "fragment m/z", size=8.5, color=SUB, ha="right")
+fig.add_artist(plt.Line2D([(xf + 0.4) / W], [3.05 / H], marker="o", markersize=4.2, color=MODC["Phospho"], transform=fig.transFigure))
+T(xf + 0.5, 2.98, f"{n_phos} of {len(frags)} ions carry the phosphate", size=8.5, color=SUB)
+T(RGT, 2.98, "fragment m/z", size=8.5, color=SUB, ha="right")
 
-line(L, 5.55, RGT, 5.55)
+line(L, 2.7, RGT, 2.7)
 
-# ---------------------------------------------------------------- 3 modify
+# ---------------------------------------------------------------- 3 modify (tiles), 4 serialize (text)
 edits = D["edits"]
-header(L, 5.15, 3, "peptide", "edited in place by chained method calls")
-xs = 4.75
+header(L, 2.35, 3, "peptide", "edited in place by chained method calls")
 prev = None
 for k, e in enumerate(edits):
-    y = 4.35 - k * 0.6
+    y = 1.52 - k * 0.63
     st = e["state"]
     new_sites = {int(i) for i in st["sites"]} - ({int(i) for i in prev["state"]["sites"]} if prev else set())
     ribbon(L + 0.55, y, residues, st["sites"], st["nterm"], st["charge"], tile=0.27, size=8.5, new=new_sites if prev else ())
     if k:
-        T(xs, y + 0.1, e["call"], size=8, family=MONO, color=BLUE, weight="bold")
-        proforma(xs, y - 0.2, e["proforma"], size=8.5, new=changed(prev["proforma"], e["proforma"]))
-    else:
-        proforma(xs, y - 0.05, e["proforma"], size=8.5)
+        T(L + 0.38, y + 0.21, e["call"], size=8, family=MONO, color=BLUE, weight="bold")
     prev = e
 
-line(L, 1.95, RGT, 1.95)
-
-# ---------------------------------------------------------------- 4 serialize
-header(L, 1.55, 4, "serialize, condense, strip", "the modified peptide written back out")
+xs = 5.55
+header(xs, 2.35, 4, "serialize, condense, strip", "the modified peptide written back out")
 for k, w in enumerate(D["written"]):
-    y = 0.85 - k * 0.38
-    T(L + 0.38, y, w["call"], size=8, family=MONO, color=BLUE, weight="bold")
-    proforma(xs, y, w["value"], size=8.5)
+    y = 1.52 - k * 0.63
+    T(xs + 0.38, y + 0.21, w["call"], size=8, family=MONO, color=BLUE, weight="bold")
+    proforma(xs + 0.38, y - 0.08, w["value"], size=8.5)
 
 # ---------------------------------------------------------------- footer
-line(L, -0.3, RGT, -0.3)
-t = T(L, -0.55, "COMPUTED WITH PEPTACULAR " + D["peptacular_version"], size=8.5, weight="bold")
+line(L, -0.15, RGT, -0.15)
+t = T(L, -0.4, "COMPUTED WITH PEPTACULAR " + D["peptacular_version"], size=8.5, weight="bold")
 lx = RGT
 for name in reversed(list(MODC)):
-    t = T(lx, -0.55, name, size=8.5, color=MODC[name], weight="bold", ha="right")
+    t = T(lx, -0.4, name, size=8.5, color=MODC[name], weight="bold", ha="right")
     lx -= width(t) + 0.25
 
 out = pathlib.Path(sys.argv[1])
