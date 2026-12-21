@@ -283,14 +283,6 @@ for k in range(1, len(edits)):
     T(xs + 0.38, y + 0.21, "peptide.serialize()", size=8, family=MONO, color=BLUE, weight="bold")
     proforma(xs + 0.38, y - 0.07, e["proforma"], size=8.5, new=changed(prev["proforma"], e["proforma"]))
 
-# ---------------------------------------------------------------- footer
-line(L, 0.38, RGT, 0.38)
-t = T(L, 0.13, "COMPUTED WITH PEPTACULAR " + D["peptacular_version"], size=8.5, weight="bold")
-lx = RGT
-for name in reversed(list(MODC)):
-    t = T(lx, 0.13, name, size=8.5, color=MODC[name], weight="bold", ha="right")
-    lx -= width(t) + 0.25
-
 out = pathlib.Path(sys.argv[1])
 out.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(out.with_suffix(".png"), dpi=300, bbox_inches="tight", pad_inches=0.25)
