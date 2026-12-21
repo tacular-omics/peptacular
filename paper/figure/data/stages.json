@@ -1,7 +1,7 @@
 {
  "peptacular_version": "5.2.0",
- "protein": "[Acetyl]-MAS[Phospho]PEPTIDEKAVMDCLTSHNQWERGLYK",
- "residues": "MASPEPTIDEKAVMDCLTSHNQWERGLYK",
+ "sequence": "[Acetyl]-MAS[Phospho]PEPTIDEK",
+ "residues": "MASPEPTIDEK",
  "mods": [
   {
    "index": -1,
@@ -12,31 +12,24 @@
    "name": "Phospho"
   }
  ],
- "protein_mass": 3470.53461506743,
- "enzyme": "trypsin",
  "charge": 2,
- "peptides": [
+ "calculations": [
   {
-   "sequence": "[Acetyl]-MAS[Phospho]PEPTIDEK",
-   "start": 0,
-   "end": 11
+   "call": "pt.mass(peptide)",
+   "value": "1338.5415 Da"
   },
   {
-   "sequence": "AVMDCLTSHNQWER",
-   "start": 11,
-   "end": 25
+   "call": "pt.mz(peptide, charge=2)",
+   "value": "670.2780"
   },
   {
-   "sequence": "GLYK",
-   "start": 25,
-   "end": 29
+   "call": "pt.chem_formula(pt.comp(peptide))",
+   "formula": "C53H87N12O24PS"
   }
  ],
- "chosen_index": 0,
- "peptide": "[Acetyl]-MAS[Phospho]PEPTIDEK",
  "edits": [
   {
-   "call": "protein[spans[0]]",
+   "call": "",
    "proforma": "[Acetyl]-MAS[Phospho]PEPTIDEK"
   },
   {
@@ -52,144 +45,17 @@
    "proforma": "<[TMT6plex]@K>[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK/2"
   }
  ],
- "peptidoform": "<[TMT6plex]@K>[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK/2",
- "calculations": [
-  {
-   "call": "peptidoform.neutral_mass()",
-   "value": "1583.6993 Da"
-  },
-  {
-   "call": "pt.mz(peptidoform)",
-   "value": "792.8569"
-  },
-  {
-   "call": "pt.chem_formula(pt.comp(peptidoform))",
-   "formula": "C61[13C4]H109N13[15N]O27PS"
-  }
- ],
- "fragments": [
-  {
-   "ion": "b",
-   "position": 1,
-   "mz": 190.053241555121
-  },
-  {
-   "ion": "b",
-   "position": 2,
-   "mz": 261.0903553402209
-  },
-  {
-   "ion": "b",
-   "position": 3,
-   "mz": 428.08871474492094
-  },
-  {
-   "ion": "b",
-   "position": 4,
-   "mz": 525.141478594521
-  },
-  {
-   "ion": "b",
-   "position": 5,
-   "mz": 654.1840716833211
-  },
-  {
-   "ion": "b",
-   "position": 6,
-   "mz": 751.2368355329211
-  },
-  {
-   "ion": "b",
-   "position": 7,
-   "mz": 852.2845140021211
-  },
-  {
-   "ion": "b",
-   "position": 8,
-   "mz": 965.3685779806211
-  },
-  {
-   "ion": "b",
-   "position": 9,
-   "mz": 1080.3955210049212
-  },
-  {
-   "ion": "b",
-   "position": 10,
-   "mz": 1209.4381140937212
-  },
-  {
-   "ion": "b",
-   "position": 11,
-   "mz": 1566.696009108921
-  },
-  {
-   "ion": "y",
-   "position": 1,
-   "mz": 376.27573616585096
-  },
-  {
-   "ion": "y",
-   "position": 2,
-   "mz": 505.31832925465096
-  },
-  {
-   "ion": "y",
-   "position": 3,
-   "mz": 620.3452722789511
-  },
-  {
-   "ion": "y",
-   "position": 4,
-   "mz": 733.429336257451
-  },
-  {
-   "ion": "y",
-   "position": 5,
-   "mz": 834.4770147266511
-  },
-  {
-   "ion": "y",
-   "position": 6,
-   "mz": 931.5297785762509
-  },
-  {
-   "ion": "y",
-   "position": 7,
-   "mz": 1060.572371665051
-  },
-  {
-   "ion": "y",
-   "position": 8,
-   "mz": 1157.625135514651
-  },
-  {
-   "ion": "y",
-   "position": 9,
-   "mz": 1324.623494919351
-  },
-  {
-   "ion": "y",
-   "position": 10,
-   "mz": 1395.660608704451
-  },
-  {
-   "ion": "y",
-   "position": 11,
-   "mz": 1584.706573792951
-  }
- ],
  "written": [
   {
-   "call": "peptidoform.serialize()",
+   "call": "peptide.serialize()",
    "value": "<[TMT6plex]@K>[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK/2"
   },
   {
-   "call": "pt.condense_static_mods(peptidoform)",
+   "call": "pt.condense_static_mods(peptide)",
    "value": "[Acetyl]-M[Oxidation]AS[Phospho]PEPTIDEK[TMT6plex]/2"
   },
   {
-   "call": "pt.strip_mods(peptidoform)",
+   "call": "pt.strip_mods(peptide)",
    "value": "MASPEPTIDEK"
   }
  ]

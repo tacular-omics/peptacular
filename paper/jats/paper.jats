@@ -100,19 +100,17 @@ a Creative Commons Attribution 4.0 International License (CC BY
   to any other
   (<xref alt="[fig:workflow]" rid="figU003Aworkflow">[fig:workflow]</xref>).</p>
   <fig>
-    <caption><p>One chain of peptacular calls, each panel headed by the
-    call that produced it. A protein with two modifications is parsed
-    into an annotation (1) and digested with trypsin into spans (2).
-    Each span slices the annotation into a peptide annotation that keeps
-    its modifications, so the first peptide is used directly without
-    parsing it again. Chained method calls add an oxidation, a fixed
-    TMT6plex rule on lysine and a charge state, and the ProForma string
-    after each call shows the change (3). The edited peptidoform gives
-    its neutral mass, m/z and elemental composition, which includes the
-    isotope labels of the TMT reagent (4), and its b and y fragment ions
-    (5). It is then written back out as ProForma, with the fixed rule
-    applied to its residue, and as the bare residue sequence (6). Every
-    number was computed with peptacular 5.2.0 by
+    <caption><p>One peptide followed through peptacular, each panel
+    headed by the calls that produced it. A ProForma string with an
+    N-terminal acetylation and a phosphorylation is parsed into an
+    annotation (1). Its monoisotopic mass, m/z at charge 2 and elemental
+    composition include both modifications (2). Chained method calls
+    edit the annotation in place, adding an oxidation, a fixed TMT6plex
+    rule on lysine and a charge state, and the ProForma string after
+    each call shows the change (3). The edited annotation is written
+    back out as ProForma, with the fixed rule applied to its residue,
+    and as the bare residue sequence (4). Every value was computed with
+    peptacular 5.2.0 by
     <monospace>paper/figure/compute.py</monospace>.<styled-content id="figU003Aworkflow"></styled-content></p></caption>
     <graphic mimetype="image" mime-subtype="png" xlink:href="workflow.png" />
   </fig>
