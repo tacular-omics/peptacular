@@ -4,6 +4,7 @@ compute.py makes every number here by calling peptacular, and this script only d
 Usage: python paper/figure/draw.py paper/figures/workflow
 """
 
+import difflib
 import json
 import pathlib
 import re
@@ -48,7 +49,7 @@ SUPER = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 # One colour per modification, used for its residue tile, its tag, its ions and its ProForma text.
 MODC = {"Acetyl": "#0E9F8E", "Phospho": "#E8710A", "Oxidation": "#7C3AED", "TMT6plex": "#DB2777"}
 
-W, H = 12.0, 8.8
+W, H = 12.0, 8.1
 # The figure prints at about 5.4 in wide on a JOSS page (45% of W), so text below 12 pt
 # is enlarged by FS to stay legible there. Headers, titles and big numbers are not.
 FS = 1.3
@@ -115,11 +116,11 @@ TOKEN = re.compile(r"(?P<static><\[(?P<sname>[^\]]+)\]@[A-Z]+>)|(?P<mod>\[(?P<mn
 
 
 def proforma(x, y, text, size=8.5, new=None):
-    """Draw a ProForma string with each modification in its colour. `new` is a (start, end)
-    character range drawn on a tinted background, the text one edit added."""
+    """Draw a ProForma string with each modification in its colour. `new` lists (start, end)
+    character ranges drawn on a tinted background, the text one edit added."""
     cw = char_width(size)
-    if new and new[1] > new[0]:
-        box(x + new[0] * cw - 0.03, y - 0.075, (new[1] - new[0]) * cw + 0.06, 0.27, tint(MOD, 0.14), r=0.04, z=0)
+    for start, stop in new or ():
+        box(x + start * cw - 0.03, y - 0.075, (stop - start) * cw + 0.06, 0.27, tint(MOD, 0.14), r=0.04, z=0)
     i = 0
     for m in TOKEN.finditer(text):
         tok = m.group(0)
@@ -170,39 +171,41 @@ def formula_text(formula):
 
 
 def changed(prev, cur):
-    """The (start, end) character range of cur that differs from prev."""
-    i = 0
-    while i < min(len(prev), len(cur)) and prev[i] == cur[i]:
-        i += 1
-    j = 0
-    while j < min(len(prev), len(cur)) - i and prev[-1 - j] == cur[-1 - j]:
-        j += 1
-    return i, len(cur) - j
+    """The character ranges of cur that an edit inserted or replaced, one per change."""
+    ops = difflib.SequenceMatcher(None, prev, cur, autojunk=False).get_opcodes()
+    return [(j1, j2) for tag, _, _, j1, j2 in ops if tag in ("insert", "replace")]
 
 
 residues = D["residues"]
 base = D["edits"][0]["state"]
 
 # ---------------------------------------------------------------- title
-t = T(L, 8.5, "pep", size=34, color=BLUE, weight="bold")
-T(L + width(t), 8.5, "tacular", size=34, color=RED, weight="bold")
-T(L, 8.12, "Parse a ProForma peptide, calculate on it, modify it and write it back out. Every call reads the modifications.", size=12, color=INK)
+t = T(L, 7.85, "pep", size=34, color=BLUE, weight="bold")
+T(L + width(t), 7.85, "tacular", size=34, color=RED, weight="bold")
+T(L, 7.47, "Parse a ProForma peptide, calculate on it, modify it and write it back out. Every call reads the modifications.", size=12, color=INK)
 
-# ---------------------------------------------------------------- 1 parse
-header(L, 7.5, 1, "peptide = pt.parse(sequence)", f"{len(residues)} residues, {len(D['mods'])} modifications")
+# ---------------------------------------------------------------- 1 parse: the call, its input string, and the annotation it returns
 yr = 6.55
-end = proforma(L + 0.38, yr - 0.08, D["sequence"], size=11)
-ax0 = end + 0.35
-line(ax0, yr, ax0 + 0.6, yr, color=SUB, lw=1.2)
-fig.add_artist(plt.Line2D([(ax0 + 0.6) / W], [yr / H], marker=">", markersize=7, color=SUB, transform=fig.transFigure))
-ribbon(ax0 + 1.15, yr, residues, base["sites"], base["nterm"], None, tile=0.42, size=13, tags=True)
+fig.add_artist(plt.Line2D([(L + 0.14) / W], [(yr) / H], marker="o", markersize=15, color=INK, transform=fig.transFigure))
+T(L + 0.14, yr, "1", size=10, color="white", weight="bold", ha="center", va="center")
+t = T(L + 0.38, yr - 0.07, "peptide = pt.parse(", size=9.5, family=MONO, color=BLUE, weight="bold")
+x = L + 0.38 + width(t)
+t = T(x, yr - 0.07, '"', size=9.5, family=MONO, color=INK)
+x = proforma(x + width(t), yr - 0.07, D["sequence"], size=9.5)
+t = T(x, yr - 0.07, '"', size=9.5, family=MONO, color=INK)
+x += width(t)
+t = T(x, yr - 0.07, ")", size=9.5, family=MONO, color=BLUE, weight="bold")
+ax0 = x + width(t) + 0.25
+line(ax0, yr, ax0 + 0.45, yr, color=SUB, lw=1.2)
+fig.add_artist(plt.Line2D([(ax0 + 0.45) / W], [yr / H], marker=">", markersize=7, color=SUB, transform=fig.transFigure))
+ribbon(ax0 + 0.85, yr, residues, base["sites"], base["nterm"], None, tile=0.34, size=11, tags=True)
 
 line(L, 6.05, RGT, 6.05)
 
 # ---------------------------------------------------------------- 2 calculate
 header(L, 5.7, 2, "mass, mz, comp, isotopic_distribution, fragment", "every result counts both modifications")
 for k, c in enumerate(D["calculations"]):
-    y = 4.9 - k * 0.6
+    y = 4.85 - k * 0.87
     T(L + 0.38, y + 0.21, c["call"].replace("pt.chem_formula(pt.comp(peptide))", "pt.comp(peptide)"), size=8, family=MONO, color=BLUE, weight="bold")
     T(L + 0.38, y - 0.08, c.get("value") or formula_text(c["formula"]), size=12, color=INK, weight="medium")
 
@@ -262,32 +265,29 @@ T(RGT, 2.98, "fragment m/z", size=8.5, color=SUB, ha="right")
 
 line(L, 2.7, RGT, 2.7)
 
-# ---------------------------------------------------------------- 3 modify (tiles), 4 serialize (text)
+# ---------------------------------------------------------------- 3 modify (tiles) -> 4 serialize (text), one row per edit
 edits = D["edits"]
+xs = 5.6
 header(L, 2.35, 3, "peptide", "edited in place by chained method calls")
-prev = None
-for k, e in enumerate(edits):
-    y = 1.52 - k * 0.63
+header(xs, 2.35, 4, "peptide.serialize()", "the ProForma string after each edit")
+for k in range(1, len(edits)):
+    e, prev = edits[k], edits[k - 1]
+    y = 1.45 - (k - 1) * 0.72
     st = e["state"]
-    new_sites = {int(i) for i in st["sites"]} - ({int(i) for i in prev["state"]["sites"]} if prev else set())
-    ribbon(L + 0.55, y, residues, st["sites"], st["nterm"], st["charge"], tile=0.27, size=8.5, new=new_sites if prev else ())
-    if k:
-        T(L + 0.38, y + 0.21, e["call"], size=8, family=MONO, color=BLUE, weight="bold")
-    prev = e
-
-xs = 5.55
-header(xs, 2.35, 4, "serialize, condense, strip", "the modified peptide written back out")
-for k, w in enumerate(D["written"]):
-    y = 1.52 - k * 0.63
-    T(xs + 0.38, y + 0.21, w["call"], size=8, family=MONO, color=BLUE, weight="bold")
-    proforma(xs + 0.38, y - 0.08, w["value"], size=8.5)
+    new_sites = {int(i) for i in st["sites"]} - {int(i) for i in prev["state"]["sites"]}
+    end = ribbon(L + 0.55, y, residues, st["sites"], st["nterm"], st["charge"], tile=0.27, size=8.5, new=new_sites)
+    T(L + 0.38, y + 0.21, e["call"], size=8, family=MONO, color=BLUE, weight="bold")
+    a0 = end + (0.32 if st["charge"] else 0.1)
+    line(a0, y, xs + 0.2, y, color=FAINT, lw=1.1)
+    fig.add_artist(plt.Line2D([(xs + 0.25) / W], [y / H], marker=">", markersize=6, color=FAINT, transform=fig.transFigure))
+    proforma(xs + 0.38, y - 0.07, e["proforma"], size=8.5, new=changed(prev["proforma"], e["proforma"]))
 
 # ---------------------------------------------------------------- footer
-line(L, -0.15, RGT, -0.15)
-t = T(L, -0.4, "COMPUTED WITH PEPTACULAR " + D["peptacular_version"], size=8.5, weight="bold")
+line(L, 0.38, RGT, 0.38)
+t = T(L, 0.13, "COMPUTED WITH PEPTACULAR " + D["peptacular_version"], size=8.5, weight="bold")
 lx = RGT
 for name in reversed(list(MODC)):
-    t = T(lx, -0.4, name, size=8.5, color=MODC[name], weight="bold", ha="right")
+    t = T(lx, 0.13, name, size=8.5, color=MODC[name], weight="bold", ha="right")
     lx -= width(t) + 0.25
 
 out = pathlib.Path(sys.argv[1])

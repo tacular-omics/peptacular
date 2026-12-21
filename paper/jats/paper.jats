@@ -109,10 +109,10 @@ a Creative Commons Attribution 4.0 International License (CC BY
     mark the fragment ions that contain the phosphoserine (2). Chained
     method calls edit the annotation in place, first adding an oxidation
     and then a fixed TMT6plex rule on lysine and a charge state, and the
-    outlined tiles are what each call added (3). The edited annotation
-    is written back out as ProForma, with the fixed rule applied to its
-    residue, and as the bare residue sequence (4). Every value was
-    computed with peptacular 5.2.0 by
+    outlined tiles are what each call added (3). After each edit the
+    annotation serializes to the ProForma string beside it, with the
+    added text shaded (4). Every value was computed with peptacular
+    5.2.0 by
     <monospace>paper/figure/compute.py</monospace>.<styled-content id="figU003Aworkflow"></styled-content></p></caption>
     <graphic mimetype="image" mime-subtype="png" xlink:href="workflow.png" />
   </fig>
