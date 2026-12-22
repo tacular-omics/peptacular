@@ -183,11 +183,11 @@ base = D["edits"][0]["state"]
 # ---------------------------------------------------------------- title
 t = T(L, 7.85, "pep", size=34, color=BLUE, weight="bold")
 T(L + width(t), 7.85, "tacular", size=34, color=RED, weight="bold")
-T(L, 7.47, "Parse a ProForma peptide, calculate on it, modify it and write it back out.", size=12, color=INK)
+T(L, 7.5, "Parse a ProForma peptide, calculate on it, modify it and write it back out.", size=12, color=INK)
 
 # ---------------------------------------------------------------- 1 parse: the call, its input string, and the annotation it returns
-header(L, 6.95, 1, "Parse", "a ProForma string becomes an annotation")
-yr = 6.38
+header(L, 7.02, 1, "Parse", "a ProForma string becomes an annotation")
+yr = 6.52
 t = T(L + 0.38, yr - 0.07, "peptide = pt.parse(", size=9.5, family=MONO, color=BLUE, weight="bold")
 x = L + 0.38 + width(t)
 t = T(x, yr - 0.07, '"', size=9.5, family=MONO, color=INK)
@@ -200,80 +200,82 @@ line(ax0, yr, ax0 + 0.45, yr, color=SUB, lw=1.2)
 fig.add_artist(plt.Line2D([(ax0 + 0.45) / W], [yr / H], marker=">", markersize=7, color=SUB, transform=fig.transFigure))
 ribbon(ax0 + 0.85, yr, residues, base["sites"], base["nterm"], None, tile=0.34, size=11, tags=True)
 
-line(L, 5.95, RGT, 5.95)
+line(L, 6.13, RGT, 6.13)
 
 # ---------------------------------------------------------------- 2 calculate
-header(L, 5.6, 2, "Calculate", "mass, m/z, composition, isotopic distribution and fragment ions")
+# Three columns share a top line (the calls) and a bottom line (the axis titles).
+TOP, BOTTOM, AXY, AXH = 5.4, 3.55, 3.97, 1.3
+header(L, 5.79, 2, "Calculate", "mass, m/z, composition, isotopic distribution and fragment ions")
+step = (TOP - 0.3 - BOTTOM) / (len(D["calculations"]) - 1)
 for k, c in enumerate(D["calculations"]):
-    y = 4.85 - k * 0.87
-    T(L + 0.38, y + 0.21, c["call"].replace("pt.chem_formula(pt.comp(peptide))", "pt.comp(peptide)"), size=8, family=MONO, color=BLUE, weight="bold")
-    T(L + 0.38, y - 0.08, c.get("value") or formula_text(c["formula"]), size=12, color=INK, weight="medium")
+    y = TOP - k * step
+    T(L + 0.38, y, c["call"].replace("pt.chem_formula(pt.comp(peptide))", "pt.comp(peptide)"), size=8, family=MONO, color=BLUE, weight="bold")
+    T(L + 0.38, y - 0.3, c.get("value") or formula_text(c["formula"]), size=14, color=INK, weight="medium")
 
 # isotope envelope
 xi = 3.75
-T(xi, 5.1, "pt.isotopic_distribution(peptide)", size=8, family=MONO, color=BLUE, weight="bold")
-ax = AX(xi, 3.4, 2.85, 1.45)
+T(xi, TOP, "pt.isotopic_distribution(peptide)", size=8, family=MONO, color=BLUE, weight="bold")
+ax = AX(xi, AXY, 2.85, AXH)
 env = D["envelope"]
 idx = list(range(len(env)))
 ab = [e["abundance"] for e in env]
 ax.bar(idx, ab, width=0.66, color=[tint(BLUE, 0.35 + 0.65 * a) for a in ab], zorder=2)
 for i, a in zip(idx, ab):
     if a >= 0.05:
-        ax.text(i, a + 0.04, f"{a * 100:.0f}", ha="center", va="bottom", fontsize=S(7.5), color=SUB)
+        ax.text(i, a + 0.03, f"{a * 100:.0f}", ha="center", va="bottom", fontsize=S(7.5), color=SUB)
 ax.set_xlim(-0.6, len(idx) - 0.4)
-ax.set_ylim(0, 1.2)
+ax.set_ylim(0, 1.18)
 ax.set_xticks(idx)
 ax.set_xticklabels(["M"] + [f"+{i}" for i in idx[1:]])
-T(xi + 1.42, 2.98, f"isotope peak, M = {env[0]['mass']:.2f} Da", size=8.5, color=SUB, ha="center")
+T(xi + 1.42, BOTTOM, "isotope peak", size=8.5, color=SUB, ha="center")
 
-# fragments: a mirrored stick spectrum, b ions up and y ions down
+# fragments: a mirrored stick spectrum, b ions up and y ions down. Each ion ends in one dot
+# per modification it carries.
 xf = 7.15
-T(xf, 5.1, 'pt.fragment(peptide, ["b", "y"])', size=8, family=MONO, color=BLUE, weight="bold")
-FH = 1.45
-ax = AX(xf + 0.3, 3.4, RGT - xf - 0.3, FH)
+T(xf, TOP, 'pt.fragment(peptide, ["b", "y"])', size=8, family=MONO, color=BLUE, weight="bold")
+ax = AX(xf + 0.3, AXY, RGT - xf - 0.3, AXH)
 ax.spines["bottom"].set_visible(False)
 ax.axhline(0, color=INK, lw=0.8)
 frags = D["fragments"]
 for f in frags:
-    up = f["ion"] == "b"
-    c = BLUE if up else RED
-    tip = 0.78 if up else -0.78
-    ax.vlines(f["mz"], 0, tip, colors=c, linewidths=1.2)
-    if "Phospho" in f["carries"]:
-        ax.plot([f["mz"]], [tip], "o", markersize=4.2, color=MODC["Phospho"], zorder=3)
-ax.set_ylim(-1.1, 1.1)
-ax.set_xlim(0, max(f["mz"] for f in frags) * 1.05)
+    sign = 1 if f["ion"] == "b" else -1
+    ax.vlines(f["mz"], 0, sign * 0.76, colors=BLUE if sign > 0 else RED, linewidths=1.2)
+    for j, name in enumerate(f["carries"]):
+        ax.plot([f["mz"]], [sign * (0.76 + 0.13 * j)], "o", markersize=4.6, markeredgewidth=0, color=MODC[name], zorder=3)
+ax.set_ylim(-1.0, 1.0)
+ax.set_xlim(0, max(f["mz"] for f in frags) * 1.03)
 ax.set_xticks([400, 800, 1200])
 ax.tick_params(axis="x", length=0, pad=2)
-T(xf + 0.22, 3.4 + FH * 0.73, "b", size=9.5, color=BLUE, weight="bold", ha="right", va="center")
-T(xf + 0.22, 3.4 + FH * 0.27, "y", size=9.5, color=RED, weight="bold", ha="right", va="center")
-n_phos = sum("Phospho" in f["carries"] for f in frags)
-fig.add_artist(plt.Line2D([(xf + 0.4) / W], [3.05 / H], marker="o", markersize=4.2, color=MODC["Phospho"], transform=fig.transFigure))
-T(xf + 0.5, 2.98, f"{n_phos} of {len(frags)} ions carry the phosphate", size=8.5, color=SUB)
-T(RGT, 2.98, "fragment m/z", size=8.5, color=SUB, ha="right")
+T(xf + 0.22, AXY + AXH * 0.7, "b", size=9.5, color=BLUE, weight="bold", ha="right", va="center")
+T(xf + 0.22, AXY + AXH * 0.3, "y", size=9.5, color=RED, weight="bold", ha="right", va="center")
+x = xf + 0.35
+for name in dict.fromkeys(m for f in frags for m in f["carries"]):
+    fig.add_artist(plt.Line2D([x / W], [(BOTTOM + 0.055) / H], marker="o", markersize=5, markeredgewidth=0, color=MODC[name], transform=fig.transFigure))
+    x += 0.1 + width(T(x + 0.1, BOTTOM, name, size=8.5, color=MODC[name], weight="bold")) + 0.25
+T(RGT, BOTTOM, "fragment m/z", size=8.5, color=SUB, ha="right")
 
-line(L, 2.7, RGT, 2.7)
+line(L, 3.31, RGT, 3.31)
 
 # ---------------------------------------------------------------- 3 modify (tiles) -> 4 serialize (text), one row per edit
 edits = D["edits"]
 xs = 5.6
-header(L, 2.25, 3, "Modify", "edited in place by chained methods")
-header(xs, 2.25, 4, "Serialize", "written back to ProForma after each edit")
+header(L, 2.97, 3, "Modify", "edited in place by chained methods")
+header(xs, 2.97, 4, "Serialize", "written back to ProForma after each edit")
 for k in range(1, len(edits)):
     e, prev = edits[k], edits[k - 1]
-    y = 1.45 - (k - 1) * 0.72
+    y = 2.34 - (k - 1) * 0.72
     st = e["state"]
     new_sites = {int(i) for i in st["sites"]} - {int(i) for i in prev["state"]["sites"]}
     end = ribbon(L + 0.55, y, residues, st["sites"], st["nterm"], st["charge"], tile=0.27, size=8.5, new=new_sites)
-    T(L + 0.38, y + 0.21, e["call"], size=8, family=MONO, color=BLUE, weight="bold")
+    T(L + 0.38, y + 0.24, e["call"], size=8, family=MONO, color=BLUE, weight="bold")
     a0 = end + (0.32 if st["charge"] else 0.1)
     line(a0, y, xs + 0.2, y, color=FAINT, lw=1.1)
     fig.add_artist(plt.Line2D([(xs + 0.25) / W], [y / H], marker=">", markersize=6, color=FAINT, transform=fig.transFigure))
-    T(xs + 0.38, y + 0.21, "peptide.serialize()", size=8, family=MONO, color=BLUE, weight="bold")
+    T(xs + 0.38, y + 0.24, "peptide.serialize()", size=8, family=MONO, color=BLUE, weight="bold")
     proforma(xs + 0.38, y - 0.07, e["proforma"], size=8.5, new=changed(prev["proforma"], e["proforma"]))
 
 out = pathlib.Path(sys.argv[1])
 out.parent.mkdir(parents=True, exist_ok=True)
-fig.savefig(out.with_suffix(".png"), dpi=300, bbox_inches="tight", pad_inches=0.25)
-fig.savefig(out.with_suffix(".pdf"), bbox_inches="tight", pad_inches=0.25)
+fig.savefig(out.with_suffix(".png"), dpi=300, bbox_inches="tight", pad_inches=0.08)
+fig.savefig(out.with_suffix(".pdf"), bbox_inches="tight", pad_inches=0.08)
 print("wrote", out.with_suffix(".png"), out.with_suffix(".pdf"))

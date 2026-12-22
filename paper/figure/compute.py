@@ -43,7 +43,7 @@ envelope = [{"mass": p.mass, "abundance": p.abundance} for p in pt.isotopic_dist
 def carried(ion, position):
     """Names of the modifications on the residues a b or y ion contains."""
     covered = range(position) if ion == "b" else range(n - position, n)
-    names = [m["name"] for m in mods if m["index"] in covered or (m["index"] < 0 and ion == "b")]
+    names = [m["name"] for m in mods if m["index"] in covered or (m["index"] < 0 and 0 in covered)]
     return names
 
 
