@@ -652,7 +652,14 @@ class TagMass(MassPropertyMixin, PositionScoreMixin):
         if len(mod_info) > 1:
             raise CompositionError(f"Multiple modifications found for mass: {self.mass} in CV: {self.cv}")
 
-        return Counter(mod_info[0].composition) if mod_info and mod_info[0].composition else Counter()
+        if not mod_info:
+            raise CompositionError(f"No modification found for mass: {self.mass} in CV: {self.cv}")
+
+        composition = mod_info[0].composition
+        if not composition:
+            raise CompositionError(f"The modification found for mass: {self.mass} in CV: {self.cv} has no elemental composition")
+
+        return Counter(composition)
 
     def get_charge(self) -> int | None:
         return None

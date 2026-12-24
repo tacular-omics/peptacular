@@ -23,6 +23,8 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- A numeric mass shift with a vocabulary prefix (`U:`, `M:`, `R:`, `X:`, `G:`) no longer loses its atoms in silence. `comp()` looks such a shift up by mass, and when no entry was within 0.005 Da, or the entry had no elemental composition, it left the modification out: `pt.comp("AM[U:+379.771]K")` was the composition of `AMK`, and `isotopic_distribution()` started at 348.1831 instead of raising. Both now raise `CompositionError`, as they do for `AM[+379.771]K`. `mass()` and `mz()` change only for a sequence with an isotope label, where they also lost the shift: `pt.mass("<13C>AM[U:+379.771]K")` is 742.0011 where it was 362.2301. A shift that matches one entry still takes that entry's composition.
+
 - `ProFormaAnnotation.from_msfragger()` refuses a `Peptide` that ends in a newline. `from_msfragger("PEPTIDE\n", "")` returned an annotation whose sequence held the newline, and its `mass()` raised `KeyError`, because the check matched `^[A-Z]+$` with `re.match`, where `$` also matches before a final newline. It now uses `fullmatch`, as `from_ms2_pip()` does.
 
 - `ProFormaAnnotation.to_skyline()` refuses a modification Skyline cannot read. Skyline reads each bracket only as a mass or as a UniMod accession, short name or full name (`ModificationMatcher.EnumerateMods` in Skyline's source) and throws for anything else, yet `pt.parse("PEPS[Phospho#g1]T[#g1]IDE").to_skyline()` returned the string unchanged. Group and cross-link labels, pipe-separated tag lists, and formula, glycan, observed-mass and non-UniMod CV tags (`U:Phospho`, `MOD:00046`) now raise `PeptacularError`. Masses, names and `UNIMOD:` accessions are written as before.
