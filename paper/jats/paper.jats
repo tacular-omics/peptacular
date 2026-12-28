@@ -345,8 +345,8 @@ a Creative Commons Attribution 4.0 International License (CC BY
     expanded into localization isomers, one per candidate residue, to
     identify the fragment ions that distinguish them. Mass-only
     modifications have no elemental composition, so isotope envelopes
-    for these sequences must be estimated from mass with an averagine
-    model
+    for sequences that carry them must be estimated from mass with an
+    averagine model
     (<xref alt="Senko et al., 1995" rid="ref-senko-1995" ref-type="bibr">Senko
     et al., 1995</xref>). Two operations discard information instead of
     raising an error. Digestion removes modifications of unknown
