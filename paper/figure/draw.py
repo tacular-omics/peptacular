@@ -129,7 +129,7 @@ def proforma(x, y, text, size=8.5, new=None):
             name = m.group("sname") or m.group("mname")
             T(x + i * cw, y, tok, size=size, family=MONO, color=MODC.get(name, MOD), weight="bold")
         elif m.group("charge"):
-            T(x + i * cw, y, tok, size=size, family=MONO, color=INK, weight="bold")
+            T(x + i * cw, y, tok, size=size, family=MONO, color=BLUE, weight="bold")
         else:
             T(x + i * cw, y, tok, size=size, family=MONO, color=INK if tok.isalpha() else SUB)
         i += len(tok)
@@ -139,7 +139,7 @@ def proforma(x, y, text, size=8.5, new=None):
 def ribbon(x0, yc, residues, sites, nterm, charge, tile, size, tags=False, new=()):
     """Residues as tiles. A modified residue is tinted in its modification's colour; a new one
     has a heavier edge. The N-terminal modification is a horizontal bar leading into the first tile and the
-    charge a superscript on brackets around the peptide."""
+    charge a circle after the last."""
     pitch = tile * 1.12
     if nterm:
         c = MODC.get(nterm, MOD)
@@ -159,14 +159,9 @@ def ribbon(x0, yc, residues, sites, nterm, charge, tile, size, tags=False, new=(
             T(cx + tile / 2, yc + tile / 2 + 0.22, name, size=9.5, color=c, weight="bold", ha="center")
     end = x0 + len(residues) * pitch
     if charge:
-        # ion notation: square brackets around the peptide, the charge as a superscript
-        h, lip = tile * 0.64, tile * 0.16
-        left, right = x0 - 0.62 * tile - 0.09, end + tile * 0.16
-        for bx, d in ((left, 1), (right, -1)):
-            xs_ = [bx + d * lip, bx, bx, bx + d * lip]
-            ys_ = [yc + h, yc + h, yc - h, yc - h]
-            fig.add_artist(plt.Line2D([v / W for v in xs_], [v / H for v in ys_], color=INK, lw=1.5, solid_joinstyle="miter", transform=fig.transFigure))
-        T(right + 0.05, yc + h * 0.3, f"{charge}+", size=size * 1.1, color=INK, weight="bold")
+        cx = end + tile * 0.56
+        fig.add_artist(plt.Line2D([cx / W], [yc / H], marker="o", markersize=tile * 72 * 1.08, markeredgewidth=0, color=BLUE, transform=fig.transFigure))
+        T(cx, yc, f"{charge}+", size=size * 1.05, color="white", weight="bold", ha="center", va="center")
     return end
 
 
@@ -271,15 +266,15 @@ header(L, 2.97, 3, "Modify", "edited in place by chained methods")
 header(xs, 2.97, 4, "Serialize", "written back to ProForma after each edit")
 for k in range(1, len(edits)):
     e, prev = edits[k], edits[k - 1]
-    y = 2.3 - (k - 1) * 0.77
+    y = 2.34 - (k - 1) * 0.72
     st = e["state"]
     new_sites = {int(i) for i in st["sites"]} - {int(i) for i in prev["state"]["sites"]}
     end = ribbon(L + 0.58, y, residues, st["sites"], st["nterm"], st["charge"], tile=0.27, size=8.5, new=new_sites)
-    T(L + 0.38, y + 0.28, e["call"], size=8, family=MONO, color=BLUE, weight="bold")
-    a0 = end + (0.38 if st["charge"] else 0.1)
+    T(L + 0.38, y + 0.24, e["call"], size=8, family=MONO, color=BLUE, weight="bold")
+    a0 = end + (0.42 if st["charge"] else 0.1)
     line(a0, y, xs + 0.2, y, color=FAINT, lw=1.1)
     fig.add_artist(plt.Line2D([(xs + 0.25) / W], [y / H], marker=">", markersize=6, color=FAINT, transform=fig.transFigure))
-    T(xs + 0.38, y + 0.28, "peptide.serialize()", size=8, family=MONO, color=BLUE, weight="bold")
+    T(xs + 0.38, y + 0.24, "peptide.serialize()", size=8, family=MONO, color=BLUE, weight="bold")
     proforma(xs + 0.38, y - 0.07, e["proforma"], size=8.5, new=changed(prev["proforma"], e["proforma"]))
 
 out = pathlib.Path(sys.argv[1])
