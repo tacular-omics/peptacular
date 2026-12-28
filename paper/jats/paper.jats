@@ -110,27 +110,24 @@ a Creative Commons Attribution 4.0 International License (CC BY
 </sec>
 <sec id="statement-of-need">
   <title>Statement of need</title>
-  <p>Checking and annotating an identified spectrum both depend on
-  masses calculated from the reported peptide sequence and its
-  modifications. Proteomics tools report these sequences in formats that
-  vary by tool. A script that reads them needs a parser for each format.
-  If a parser silently drops what it cannot read, such as a modification
-  of unknown position, the resulting masses describe a different
-  molecule. ProForma offers one standard notation for a sequence and its
-  annotations, including modifications, charge, isotope labels, and
-  ambiguous modification positions
+  <p>Computational analysis of modified peptides and proteins requires a
+  consistent representation of their modifications. Proteomics tools
+  report modified sequences in different formats, so comparing or
+  combining their results requires a separate parser for each format.
+  Modifications that are lost or misinterpreted during conversion lead
+  to incorrect masses and fragment ions. ProForma addresses this problem
+  with a common notation for modifications, charge states, isotope
+  labels, and ambiguous modification positions
   (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
   Proteomics Standards Initiative, 2026</xref>;
   <xref alt="LeDuc et al., 2022" rid="ref-leduc-2022" ref-type="bibr">LeDuc
-  et al., 2022</xref>). A notation protects a sequence only where
-  software reads and writes it. Where software does not, each conversion
-  to what that software accepts risks the same loss. peptacular reads
-  several tool formats into ProForma and calculates on that notation
-  directly. It keeps a modification of unknown position in the precursor
-  mass and refuses to fragment the peptide until the caller chooses a
-  site. It is intended for researchers who write scripts to check and
-  annotate identifications and for developers whose tools combine
-  results from several engines.</p>
+  et al., 2022</xref>). Applying the notation in practice requires
+  software that can interpret it and perform calculations on it.
+  peptacular provides this functionality in Python and converts the
+  formats of several proteomics tools to ProForma. It is intended for
+  researchers who write scripts to analyze peptide and protein sequences
+  and for developers who need ProForma support in their own
+  software.</p>
 </sec>
 <sec id="state-of-the-field">
   <title>State of the field</title>
