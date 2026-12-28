@@ -78,27 +78,23 @@ a Creative Commons Attribution 4.0 International License (CC BY
 <body>
 <sec id="summary">
   <title>Summary</title>
-  <p>Mass spectrometry-based proteomics identifies peptides and proteins
-  from the mass-to-charge ratios (m/z) of their ions and fragments.
-  Matching those values to an amino acid sequence requires calculating
-  the theoretical m/z of the sequence and its fragments, which depends
-  on its modifications, charge state, and isotope composition
-  (<xref alt="Angel et al., 2012" rid="ref-angel-2012" ref-type="bibr">Angel
-  et al., 2012</xref>). peptacular is a Python library that performs
-  these calculations on sequences written in ProForma 2.1, the standard
-  notation of the Human Proteome Organization Proteomics Standards
-  Initiative (HUPO-PSI) for peptides and proteins
+  <p>peptacular is a Python library for the representation,
+  manipulation, and analysis of peptide and protein sequences and their
+  modifications. It supports sequence editing, in silico digestion, and
+  the calculation of physicochemical properties, including mass,
+  elemental composition, isoelectric point, and hydrophobicity. For mass
+  spectrometry applications, it computes theoretical isotope envelopes
+  and the mass-to-charge ratios (m/z) of precursor and fragment ions.
+  Sequences are expressed in ProForma 2.1, the Human Proteome
+  Organization Proteomics Standards Initiative (HUPO-PSI) standard
+  notation for proteoforms and peptidoforms
   (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
   Proteomics Standards Initiative, 2026</xref>;
   <xref alt="LeDuc et al., 2022" rid="ref-leduc-2022" ref-type="bibr">LeDuc
-  et al., 2022</xref>). From the same sequence, it computes elemental
-  composition, isotope envelopes, and physicochemical properties.
-  Matching also needs candidate sequences, and peptacular produces them
-  by digesting a protein into peptides and attaching modifications to
-  each peptide in every allowed combination. Each of these sequences is
-  itself valid ProForma, so the output of one operation is valid input
-  to any other
-  (<xref alt="[fig:workflow]" rid="figU003Aworkflow">[fig:workflow]</xref>).</p>
+  et al., 2022</xref>).
+  <xref alt="[fig:workflow]" rid="figU003Aworkflow">[fig:workflow]</xref>
+  illustrates a representative workflow in which a modified peptide is
+  parsed, analyzed, further modified, and serialized.</p>
   <fig>
     <caption><p>One peptide followed through peptacular. Each
     modification keeps one colour throughout. A ProForma string with an
@@ -400,28 +396,6 @@ a Creative Commons Attribution 4.0 International License (CC BY
 <back>
 <ref-list>
   <title></title>
-  <ref id="ref-angel-2012">
-    <element-citation publication-type="article-journal">
-      <person-group person-group-type="author">
-        <name><surname>Angel</surname><given-names>Thomas E.</given-names></name>
-        <name><surname>Aryal</surname><given-names>Uma K.</given-names></name>
-        <name><surname>Hengel</surname><given-names>Shawna M.</given-names></name>
-        <name><surname>Baker</surname><given-names>Erin S.</given-names></name>
-        <name><surname>Kelly</surname><given-names>Ryan T.</given-names></name>
-        <name><surname>Robinson</surname><given-names>Errol W.</given-names></name>
-        <name><surname>Smith</surname><given-names>Richard D.</given-names></name>
-      </person-group>
-      <article-title>Mass spectrometry-based proteomics: existing capabilities and future directions</article-title>
-      <source>Chemical Society Reviews</source>
-      <year iso-8601-date="2012-05">2012</year><month>05</month>
-      <volume>41</volume>
-      <issue>10</issue>
-      <uri>https://pmc.ncbi.nlm.nih.gov/articles/PMC3375054/</uri>
-      <pub-id pub-id-type="doi">10.1039/c2cs15331a</pub-id>
-      <fpage>3912</fpage>
-      <lpage>3928</lpage>
-    </element-citation>
-  </ref>
   <ref id="ref-leduc-2022">
     <element-citation publication-type="article-journal">
       <person-group person-group-type="author">
