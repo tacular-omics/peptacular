@@ -147,15 +147,6 @@
    ]
   },
   {
-   "ion": "b",
-   "position": 11,
-   "mz": 1321.5381621089211,
-   "carries": [
-    "Acetyl",
-    "Phospho"
-   ]
-  },
-  {
    "ion": "y",
    "position": 1,
    "mz": 147.11280416585097,
@@ -216,15 +207,6 @@
    "position": 10,
    "mz": 1166.4976767044511,
    "carries": [
-    "Phospho"
-   ]
-  },
-  {
-   "ion": "y",
-   "position": 11,
-   "mz": 1339.5487267929511,
-   "carries": [
-    "Acetyl",
     "Phospho"
    ]
   }

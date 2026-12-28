@@ -47,9 +47,11 @@ def carried(ion, position):
     return names
 
 
+# max_length leaves out b11 and y11: they span the whole peptide, so no backbone bond is cleaved
+# (y11 is the intact [M+H]+ and b11 is that minus water).
 fragments = [
     {"ion": str(f.ion_type), "position": f.position, "mz": f.mz, "carries": carried(str(f.ion_type), f.position)}
-    for f in pt.fragment(peptide, ion_types=["b", "y"], charges=[1])
+    for f in peptide.fragment(["b", "y"], charges=[1], max_length=len(peptide) - 1)
 ]
 
 def state(annotation):

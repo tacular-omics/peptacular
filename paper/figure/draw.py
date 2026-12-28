@@ -138,14 +138,14 @@ def proforma(x, y, text, size=8.5, new=None):
 
 def ribbon(x0, yc, residues, sites, nterm, charge, tile, size, tags=False, new=()):
     """Residues as tiles. A modified residue is tinted in its modification's colour; a new one
-    has a heavier edge. The N-terminal modification is a pill before the first tile and the
-    charge a badge after the last."""
+    has a heavier edge. The N-terminal modification is a horizontal bar leading into the first tile and the
+    charge a superscript on brackets around the peptide."""
     pitch = tile * 1.12
     if nterm:
         c = MODC.get(nterm, MOD)
-        box(x0 - 0.3 * tile - 0.06, yc - tile * 0.32, 0.3 * tile, tile * 0.64, tint(c, 0.85), r=0.03)
+        box(x0 - 0.62 * tile - 0.03, yc - tile * 0.13, 0.62 * tile, tile * 0.26, tint(c, 0.85), r=0.03)
         if tags:
-            T(x0 - 0.15 * tile - 0.06, yc + tile * 0.62, nterm, size=9.5, color=c, weight="bold", ha="right")
+            T(x0 - 0.05, yc + tile * 0.32, nterm, size=9.5, color=c, weight="bold", ha="right")
     for i, aa in enumerate(residues):
         name = sites.get(str(i))
         cx = x0 + i * pitch
@@ -159,8 +159,14 @@ def ribbon(x0, yc, residues, sites, nterm, charge, tile, size, tags=False, new=(
             T(cx + tile / 2, yc + tile / 2 + 0.22, name, size=9.5, color=c, weight="bold", ha="center")
     end = x0 + len(residues) * pitch
     if charge:
-        fig.add_artist(plt.Line2D([(end + tile * 0.3) / W], [yc / H], marker="o", markersize=tile * 40, color=INK, transform=fig.transFigure))
-        T(end + tile * 0.3, yc, f"{charge}+", size=size * 0.62, color="white", weight="bold", ha="center", va="center")
+        # ion notation: square brackets around the peptide, the charge as a superscript
+        h, lip = tile * 0.64, tile * 0.16
+        left, right = x0 - 0.62 * tile - 0.09, end + tile * 0.16
+        for bx, d in ((left, 1), (right, -1)):
+            xs_ = [bx + d * lip, bx, bx, bx + d * lip]
+            ys_ = [yc + h, yc + h, yc - h, yc - h]
+            fig.add_artist(plt.Line2D([v / W for v in xs_], [v / H for v in ys_], color=INK, lw=1.5, solid_joinstyle="miter", transform=fig.transFigure))
+        T(right + 0.05, yc + h * 0.3, f"{charge}+", size=size * 1.1, color=INK, weight="bold")
     return end
 
 
@@ -195,10 +201,10 @@ x = proforma(x + width(t), yr - 0.07, D["sequence"], size=9.5)
 t = T(x, yr - 0.07, '"', size=9.5, family=MONO, color=INK)
 x += width(t)
 t = T(x, yr - 0.07, ")", size=9.5, family=MONO, color=BLUE, weight="bold")
-ax0 = x + width(t) + 0.25
-line(ax0, yr, ax0 + 0.45, yr, color=SUB, lw=1.2)
-fig.add_artist(plt.Line2D([(ax0 + 0.45) / W], [yr / H], marker=">", markersize=7, color=SUB, transform=fig.transFigure))
-ribbon(ax0 + 0.85, yr, residues, base["sites"], base["nterm"], None, tile=0.34, size=11, tags=True)
+ax0 = x + width(t) + 0.2
+line(ax0, yr, ax0 + 0.36, yr, color=SUB, lw=1.2)
+fig.add_artist(plt.Line2D([(ax0 + 0.36) / W], [yr / H], marker=">", markersize=7, color=SUB, transform=fig.transFigure))
+ribbon(ax0 + 1.06, yr, residues, base["sites"], base["nterm"], None, tile=0.34, size=11, tags=True)
 
 line(L, 6.13, RGT, 6.13)
 
@@ -232,19 +238,21 @@ T(xi + 1.42, BOTTOM, "isotope peak", size=8.5, color=SUB, ha="center")
 # fragments: a mirrored stick spectrum, b ions up and y ions down. Each ion ends in one dot
 # per modification it carries.
 xf = 7.15
-T(xf, TOP, 'pt.fragment(peptide, ["b", "y"])', size=8, family=MONO, color=BLUE, weight="bold")
+T(xf, TOP, 'peptide.fragment(["b", "y"], max_length=10)', size=8, family=MONO, color=BLUE, weight="bold")
 ax = AX(xf + 0.3, AXY, RGT - xf - 0.3, AXH)
 ax.spines["bottom"].set_visible(False)
 ax.axhline(0, color=INK, lw=0.8)
 frags = D["fragments"]
+DOT = 4.6  # marker diameter in points
+step = 0.96 * DOT / 72 * 2 / AXH  # one diameter in data units (the y axis spans 2), so stacked dots touch
 for f in frags:
     sign = 1 if f["ion"] == "b" else -1
     ax.vlines(f["mz"], 0, sign * 0.76, colors=BLUE if sign > 0 else RED, linewidths=1.2)
     for j, name in enumerate(f["carries"]):
-        ax.plot([f["mz"]], [sign * (0.76 + 0.13 * j)], "o", markersize=4.6, markeredgewidth=0, color=MODC[name], zorder=3)
+        ax.plot([f["mz"]], [sign * (0.76 + step * j)], "o", markersize=DOT, markeredgewidth=0, color=MODC[name], zorder=3)
 ax.set_ylim(-1.0, 1.0)
 ax.set_xlim(0, max(f["mz"] for f in frags) * 1.03)
-ax.set_xticks([400, 800, 1200])
+ax.set_xticks([300, 600, 900])
 ax.tick_params(axis="x", length=0, pad=2)
 T(xf + 0.22, AXY + AXH * 0.7, "b", size=9.5, color=BLUE, weight="bold", ha="right", va="center")
 T(xf + 0.22, AXY + AXH * 0.3, "y", size=9.5, color=RED, weight="bold", ha="right", va="center")
@@ -263,15 +271,15 @@ header(L, 2.97, 3, "Modify", "edited in place by chained methods")
 header(xs, 2.97, 4, "Serialize", "written back to ProForma after each edit")
 for k in range(1, len(edits)):
     e, prev = edits[k], edits[k - 1]
-    y = 2.34 - (k - 1) * 0.72
+    y = 2.3 - (k - 1) * 0.77
     st = e["state"]
     new_sites = {int(i) for i in st["sites"]} - {int(i) for i in prev["state"]["sites"]}
-    end = ribbon(L + 0.55, y, residues, st["sites"], st["nterm"], st["charge"], tile=0.27, size=8.5, new=new_sites)
-    T(L + 0.38, y + 0.24, e["call"], size=8, family=MONO, color=BLUE, weight="bold")
-    a0 = end + (0.32 if st["charge"] else 0.1)
+    end = ribbon(L + 0.58, y, residues, st["sites"], st["nterm"], st["charge"], tile=0.27, size=8.5, new=new_sites)
+    T(L + 0.38, y + 0.28, e["call"], size=8, family=MONO, color=BLUE, weight="bold")
+    a0 = end + (0.38 if st["charge"] else 0.1)
     line(a0, y, xs + 0.2, y, color=FAINT, lw=1.1)
     fig.add_artist(plt.Line2D([(xs + 0.25) / W], [y / H], marker=">", markersize=6, color=FAINT, transform=fig.transFigure))
-    T(xs + 0.38, y + 0.24, "peptide.serialize()", size=8, family=MONO, color=BLUE, weight="bold")
+    T(xs + 0.38, y + 0.28, "peptide.serialize()", size=8, family=MONO, color=BLUE, weight="bold")
     proforma(xs + 0.38, y - 0.07, e["proforma"], size=8.5, new=changed(prev["proforma"], e["proforma"]))
 
 out = pathlib.Path(sys.argv[1])
