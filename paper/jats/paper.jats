@@ -131,47 +131,137 @@ a Creative Commons Attribution 4.0 International License (CC BY
 </sec>
 <sec id="state-of-the-field">
   <title>State of the field</title>
-  <p>Several Python packages read ProForma, each built for a different
-  job. spectrum_utils
-  (<xref alt="Bittremieux et al., 2023" rid="ref-bittremieux-2023" ref-type="bibr">Bittremieux
-  et al., 2023</xref>) annotates fragment ions in spectra. psm_utils
+  <p><xref alt="Table 1" rid="tabU003Acompare">Table 1</xref> compares
+  peptacular with related Python packages:
+  <monospace>Biopython</monospace>
+  (<xref alt="Biopython contributors, n.d." rid="ref-biopython-protparam" ref-type="bibr">Biopython
+  contributors, n.d.</xref>;
+  <xref alt="Cock et al., 2009" rid="ref-cock-2009" ref-type="bibr">Cock
+  et al., 2009</xref>), <monospace>psm_utils</monospace>
   (<xref alt="Gabriels et al., 2023" rid="ref-gabriels-2023" ref-type="bibr">Gabriels
-  et al., 2023</xref>) reads identification files into ProForma and
-  calculates mass and composition. mzcore and the related RustyMS
-  libraries provide ProForma support, chemical representations, and
-  theoretical fragmentation, with Python bindings for selected
-  components
+  et al., 2023</xref>), <monospace>spectrum_utils</monospace>
+  (<xref alt="Bittremieux et al., 2023" rid="ref-bittremieux-2023" ref-type="bibr">Bittremieux
+  et al., 2023</xref>), <monospace>RustyMS</monospace>
   (<xref alt="Schulte et al., n.d." rid="ref-schulte-mzcore" ref-type="bibr">Schulte
   et al., n.d.</xref>,
-  <xref alt="2025" rid="ref-schulte-2025" ref-type="bibr">2025</xref>).
-  pyOpenMS
-  (<xref alt="Röst et al., 2014" rid="ref-rost-2014" ref-type="bibr">Röst
-  et al., 2014</xref>) exposes the OpenMS toolkit, whose current
-  documentation describes ProForma parsing and conversion
-  (<xref alt="OpenMS developers, n.d." rid="ref-openms-proforma" ref-type="bibr">OpenMS
-  developers, n.d.</xref>). Outside ProForma, Biopython
-  (<xref alt="Cock et al., 2009" rid="ref-cock-2009" ref-type="bibr">Cock
-  et al., 2009</xref>) calculates protein properties from plain
-  sequences through its ProtParam module
-  (<xref alt="Biopython contributors, n.d." rid="ref-biopython-protparam" ref-type="bibr">Biopython
-  contributors, n.d.</xref>).</p>
-  <p>Pyteomics
+  <xref alt="2025" rid="ref-schulte-2025" ref-type="bibr">2025</xref>),
+  <monospace>Pyteomics</monospace>
   (<xref alt="Goloborodko et al., 2013" rid="ref-goloborodko-2013" ref-type="bibr">Goloborodko
   et al., 2013</xref>;
   <xref alt="Levitsky et al., 2019" rid="ref-levitsky-2019" ref-type="bibr">Levitsky
-  et al., 2019</xref>) comes closest in scope. It parses ProForma and
-  calculates mass, composition, and fragments. Its documentation states
-  that all of its sequence functions support the older modX format, and
-  most support ProForma
+  et al., 2019</xref>), and <monospace>pyOpenMS</monospace>
+  (<xref alt="OpenMS developers, n.d." rid="ref-openms-proforma" ref-type="bibr">OpenMS
+  developers, n.d.</xref>;
+  <xref alt="Röst et al., 2014" rid="ref-rost-2014" ref-type="bibr">Röst
+  et al., 2014</xref>).</p>
+  <table-wrap>
+    <caption>
+      <p>Feature coverage of Python packages for peptide and protein
+      sequences at the time of writing. Properties: physicochemical
+      properties such as isoelectric point and hydrophobicity. Isotopes:
+      theoretical isotope distributions. Read: parses but does not
+      write. Partial: can misplace modifications in ProForma sequences.
+      <styled-content id="tabU003Acompare"></styled-content></p>
+    </caption>
+    <table>
+      <colgroup>
+        <col width="19%" />
+        <col width="12%" />
+        <col width="13%" />
+        <col width="14%" />
+        <col width="12%" />
+        <col width="13%" />
+        <col width="16%" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th align="left">Package</th>
+          <th align="center">ProForma</th>
+          <th align="center">Digestion</th>
+          <th align="center">Properties</th>
+          <th align="center">Isotopes</th>
+          <th align="center">Fragments</th>
+          <th align="center">Pure Python</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td align="left">Biopython</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">Yes</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+        </tr>
+        <tr>
+          <td align="left">psm_utils</td>
+          <td align="center">Yes</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">Yes</td>
+        </tr>
+        <tr>
+          <td align="left">spectrum_utils</td>
+          <td align="center">Read</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+        </tr>
+        <tr>
+          <td align="left">RustyMS</td>
+          <td align="center">Yes</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">Yes</td>
+          <td align="center">No</td>
+        </tr>
+        <tr>
+          <td align="left">Pyteomics</td>
+          <td align="center">Yes</td>
+          <td align="center">Partial</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+        </tr>
+        <tr>
+          <td align="left">pyOpenMS</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">No</td>
+        </tr>
+        <tr>
+          <td align="left">peptacular</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+        </tr>
+      </tbody>
+    </table>
+  </table-wrap>
+  <p><monospace>Pyteomics</monospace> and
+  <monospace>pyOpenMS</monospace> come closest.
+  <monospace>Pyteomics</monospace> was designed around its own modX
+  notation, and its digestion functions do not interpret ProForma
   (<xref alt="Pyteomics developers, n.d." rid="ref-pyteomics-docs" ref-type="bibr">Pyteomics
-  developers, n.d.</xref>). peptacular rests on one editable ProForma
-  annotation that every operation reads. Reaching that design inside
-  Pyteomics would mean replacing modX, which existing code depends on,
-  so we built a separate library. Unlike the Rust and C++ libraries
-  above, peptacular is pure Python and needs no compiled wheel for a new
-  platform or a free-threaded build. It targets analysis scripts and
-  leaves the inner loop of a search engine to those compiled
-  libraries.</p>
+  developers, n.d.</xref>). Extending ProForma to every function would
+  mean replacing modX, on which existing code depends.
+  <monospace>pyOpenMS</monospace> covers every feature listed, but it is
+  a large compiled framework that converts ProForma to its own sequence
+  class for digestion. We therefore built a focused, pure-Python library
+  in which all operations share one ProForma annotation.</p>
 </sec>
 <sec id="software-design">
   <title>Software design</title>

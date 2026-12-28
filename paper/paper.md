@@ -35,9 +35,21 @@ Computational analysis of modified peptides and proteins requires a consistent r
 
 # State of the field
 
-Several Python packages read ProForma, each built for a different job. spectrum_utils [@bittremieux-2023] annotates fragment ions in spectra. psm_utils [@gabriels-2023] reads identification files into ProForma and calculates mass and composition. mzcore and the related RustyMS libraries provide ProForma support, chemical representations, and theoretical fragmentation, with Python bindings for selected components [@schulte-mzcore; @schulte-2025]. pyOpenMS [@rost-2014] exposes the OpenMS toolkit, whose current documentation describes ProForma parsing and conversion [@openms-proforma]. Outside ProForma, Biopython [@cock-2009] calculates protein properties from plain sequences through its ProtParam module [@biopython-protparam].
+\autoref{tab:compare} compares peptacular with related Python packages: `Biopython` [@cock-2009; @biopython-protparam], `psm_utils` [@gabriels-2023], `spectrum_utils` [@bittremieux-2023], `RustyMS` [@schulte-mzcore; @schulte-2025], `Pyteomics` [@goloborodko-2013; @levitsky-2019], and `pyOpenMS` [@rost-2014; @openms-proforma].
 
-Pyteomics [@goloborodko-2013; @levitsky-2019] comes closest in scope. It parses ProForma and calculates mass, composition, and fragments. Its documentation states that all of its sequence functions support the older modX format, and most support ProForma [@pyteomics-docs]. peptacular rests on one editable ProForma annotation that every operation reads. Reaching that design inside Pyteomics would mean replacing modX, which existing code depends on, so we built a separate library. Unlike the Rust and C++ libraries above, peptacular is pure Python and needs no compiled wheel for a new platform or a free-threaded build. It targets analysis scripts and leaves the inner loop of a search engine to those compiled libraries.
+|Package|ProForma|Digestion|Properties|Isotopes|Fragments|Pure&nbsp;Python|
+|:---------------|:--------:|:---------:|:----------:|:--------:|:---------:|:-----------:|
+|Biopython|No|No|Yes|No|No|No|
+|psm_utils|Yes|No|No|No|No|Yes|
+|spectrum_utils|Read|No|No|No|Yes|Yes|
+|RustyMS|Yes|No|No|No|Yes|No|
+|Pyteomics|Yes|Partial|Yes|Yes|Yes|Yes|
+|pyOpenMS|Yes|Yes|Yes|Yes|Yes|No|
+|peptacular|Yes|Yes|Yes|Yes|Yes|Yes|
+
+Table: Feature coverage of Python packages for peptide and protein sequences at the time of writing. Properties: physicochemical properties such as isoelectric point and hydrophobicity. Isotopes: theoretical isotope distributions. Read: parses but does not write. Partial: can misplace modifications in ProForma sequences. \label{tab:compare}
+
+`Pyteomics` and `pyOpenMS` come closest. `Pyteomics` was designed around its own modX notation, and its digestion functions do not interpret ProForma [@pyteomics-docs]. Extending ProForma to every function would mean replacing modX, on which existing code depends. `pyOpenMS` covers every feature listed, but it is a large compiled framework that converts ProForma to its own sequence class for digestion. We therefore built a focused, pure-Python library in which all operations share one ProForma annotation.
 
 # Software design
 
