@@ -96,18 +96,15 @@ a Creative Commons Attribution 4.0 International License (CC BY
   illustrates a representative workflow in which a modified peptide is
   parsed, analyzed, further modified, and serialized.</p>
   <fig>
-    <caption><p>One peptide followed through peptacular. Each
-    modification keeps one colour throughout. A ProForma string with an
-    N-terminal acetylation and a phosphoserine is parsed into an
-    annotation (1). peptacular calculates its monoisotopic mass, m/z at
-    charge 2, elemental composition, isotope envelope, and b and y
-    fragment ions, and the dots mark which modifications each fragment
-    ion carries (2). Chained method calls edit the annotation in place,
-    first adding an oxidation, then a fixed TMT6plex rule on lysine and
-    a charge state (3). After each edit the annotation serializes to the
-    ProForma string beside it, with the added text shaded (4). Every
-    value was computed with peptacular 5.2.0 by
-    <monospace>paper/figure/compute.py</monospace>.<styled-content id="figU003Aworkflow"></styled-content></p></caption>
+    <caption><p>Representative peptacular workflow for a peptide with an
+    N-terminal acetylation and a phosphoserine. (1) A ProForma string is
+    parsed into an annotation. (2) Mass, m/z, elemental composition,
+    isotope envelope, and b and y fragment ions are calculated, with
+    dots marking the modifications on each fragment ion. (3) Chained
+    method calls add modifications and a charge state. (4) The
+    annotation is serialized to ProForma after each edit, with added
+    text
+    shaded.<styled-content id="figU003Aworkflow"></styled-content></p></caption>
     <graphic mimetype="image" mime-subtype="png" xlink:href="workflow.png" />
   </fig>
 </sec>
