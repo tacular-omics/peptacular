@@ -164,3 +164,6 @@ htmlcov/
 .pytest_cache/
 junit.xml
 coverage.json
+
+# Fonts for the paper figure, fetched by `just paper-fonts`
+paper/figure/fonts/

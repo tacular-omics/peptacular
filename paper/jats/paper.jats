@@ -41,13 +41,14 @@ analysis with ProForma 2.1</article-title>
 </contrib>
 <aff id="aff-1">
 <institution-wrap>
-<institution>The Scripps Research Institute, United States</institution>
+<institution>The Scripps Research Institute, La Jolla, CA 92037,
+USA</institution>
 </institution-wrap>
 </aff>
 </contrib-group>
-<pub-date date-type="pub" publication-format="electronic" iso-8601-date="2026-09-24">
-<day>24</day>
-<month>9</month>
+<pub-date date-type="pub" publication-format="electronic" iso-8601-date="2026-12-14">
+<day>14</day>
+<month>12</month>
 <year>2026</year>
 </pub-date>
 <volume>¿VOL?</volume>
@@ -77,560 +78,331 @@ a Creative Commons Attribution 4.0 International License (CC BY
 <body>
 <sec id="summary">
   <title>Summary</title>
-  <p>Mass spectrometry identifies and characterizes proteins by
-  measuring molecules and their fragments. Interpreting these
-  measurements requires software that accounts for chemical
-  modifications, charge states, and isotope composition
-  (<xref alt="Angel et al., 2012" rid="ref-angel-2012" ref-type="bibr">Angel
-  et al., 2012</xref>). <bold>Peptacular</bold> is a Python library for
-  representing and analyzing peptide and protein sequences using
-  ProForma notation. It supports sequence editing, mass and
-  mass-to-charge ratio (m/z) determination, elemental composition,
-  isotope envelopes, enzymatic digestion, theoretical fragmentation, and
-  physicochemical properties. Its chemical analysis APIs operate on
-  individual peptide chains, while separate interfaces represent
-  chimeric assignments and structured notation. Table 1 distinguishes
-  notation support from limits on these operations.</p>
+  <p>peptacular is a Python library for the representation,
+  manipulation, and analysis of peptide and protein sequences and their
+  modifications. It supports sequence editing, in silico digestion, and
+  the calculation of physicochemical properties, including mass,
+  elemental composition, isoelectric point, and hydrophobicity. For mass
+  spectrometry applications, it computes theoretical isotope envelopes
+  and the mass-to-charge ratios (m/z) of precursor and fragment ions.
+  Sequences are expressed in ProForma 2.1, the Human Proteome
+  Organization Proteomics Standards Initiative (HUPO-PSI) standard
+  notation for proteoforms and peptidoforms
+  (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
+  Proteomics Standards Initiative, 2026</xref>;
+  <xref alt="LeDuc et al., 2022" rid="ref-leduc-2022" ref-type="bibr">LeDuc
+  et al., 2022</xref>).
+  <xref alt="[fig:workflow]" rid="figU003Aworkflow">[fig:workflow]</xref>
+  illustrates a representative workflow in which a modified peptide is
+  parsed, analyzed, further modified, and serialized.</p>
+  <fig>
+    <caption><p>Representative peptacular workflow for a peptide with an
+    N-terminal acetylation and a phosphoserine. (1) A ProForma string is
+    parsed into an annotation. (2) Mass, m/z, elemental composition,
+    isotope envelope, and b and y fragment ions are calculated, with
+    dots marking the modifications on each fragment ion. (3) Chained
+    method calls add modifications and a charge state. (4) The
+    annotation is serialized to ProForma after each edit, with added
+    text
+    shaded.<styled-content id="figU003Aworkflow"></styled-content></p></caption>
+    <graphic mimetype="image" mime-subtype="png" xlink:href="workflow.png" />
+  </fig>
 </sec>
 <sec id="statement-of-need">
-  <title>Statement of Need</title>
-  <p>ProForma standardizes how peptide and protein sequences describe
-  modifications and ambiguity
-  (<xref alt="LeDuc et al., 2022" rid="ref-leduc-2022" ref-type="bibr">LeDuc
-  et al., 2022</xref>). Version 2.1 extends this notation with
-  additional chemical and structural annotations
+  <title>Statement of need</title>
+  <p>Computational analysis of modified peptides and proteins requires a
+  consistent representation of their modifications. Proteomics tools
+  report modified sequences in different formats, so comparing or
+  combining their results requires a separate parser for each format.
+  Modifications that are lost or misinterpreted during conversion lead
+  to incorrect masses and fragment ions. ProForma addresses this problem
+  with a common notation for modifications, charge states, isotope
+  labels, and ambiguous modification positions
   (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
-  Proteomics Standards Initiative, 2026</xref>). Proteomics developers
-  still need to carry those annotations through sequence editing,
-  digestion, and chemical analysis without silently discarding
-  information. Peptacular targets researchers building analysis scripts,
-  theoretical peptide libraries, and proteomics software that require
-  consistent behavior across these operations.</p>
-  <p>The library provides scalar and batch interfaces for serialized
-  sequences and parsed annotations. Batch results can be assigned to
-  tabular data, including pandas DataFrames
-  (<xref alt="The pandas development team, 2025" rid="ref-team-2025" ref-type="bibr">The
-  pandas development team, 2025</xref>). Streaming input and optional
-  error collection support workflows in which some annotations are
-  unresolved or unsuitable for a requested operation.</p>
+  Proteomics Standards Initiative, 2026</xref>;
+  <xref alt="LeDuc et al., 2022" rid="ref-leduc-2022" ref-type="bibr">LeDuc
+  et al., 2022</xref>). Applying the notation in practice requires
+  software that can interpret it and perform calculations on it.
+  peptacular provides this functionality in Python and converts the
+  formats of several proteomics tools to ProForma. It is intended for
+  researchers who write scripts to analyze peptide and protein sequences
+  and for developers who need ProForma support in their own
+  software.</p>
 </sec>
 <sec id="state-of-the-field">
-  <title>State of the Field</title>
-  <p>Existing packages address overlapping needs. <bold>Pyteomics</bold>
+  <title>State of the field</title>
+  <p><xref alt="Table 1" rid="tabU003Acompare">Table 1</xref> compares
+  peptacular with related Python packages:
+  <monospace>Biopython</monospace>
+  (<xref alt="Biopython contributors, n.d." rid="ref-biopython-protparam" ref-type="bibr">Biopython
+  contributors, n.d.</xref>;
+  <xref alt="Cock et al., 2009" rid="ref-cock-2009" ref-type="bibr">Cock
+  et al., 2009</xref>), <monospace>psm_utils</monospace>
+  (<xref alt="Gabriels et al., 2023" rid="ref-gabriels-2023" ref-type="bibr">Gabriels
+  et al., 2023</xref>), <monospace>spectrum_utils</monospace>
+  (<xref alt="Bittremieux et al., 2023" rid="ref-bittremieux-2023" ref-type="bibr">Bittremieux
+  et al., 2023</xref>), <monospace>RustyMS</monospace>
+  (<xref alt="Schulte et al., n.d." rid="ref-schulte-mzcore" ref-type="bibr">Schulte
+  et al., n.d.</xref>,
+  <xref alt="2025" rid="ref-schulte-2025" ref-type="bibr">2025</xref>),
+  <monospace>Pyteomics</monospace>
   (<xref alt="Goloborodko et al., 2013" rid="ref-goloborodko-2013" ref-type="bibr">Goloborodko
   et al., 2013</xref>;
   <xref alt="Levitsky et al., 2019" rid="ref-levitsky-2019" ref-type="bibr">Levitsky
-  et al., 2019</xref>) supports ProForma parsing, mass and composition
-  calculations, and fragment generation alongside its historical modX
-  format
-  (<xref alt="Pyteomics developers, n.d." rid="ref-pyteomics-docs" ref-type="bibr">Pyteomics
-  developers, n.d.</xref>). <bold>Biopython</bold>
-  (<xref alt="Cock et al., 2009" rid="ref-cock-2009" ref-type="bibr">Cock
-  et al., 2009</xref>) provides general sequence analysis, including
-  protein property calculations through its ProtParam module
-  (<xref alt="Biopython contributors, n.d." rid="ref-biopython-protparam" ref-type="bibr">Biopython
-  contributors, n.d.</xref>). The <bold>mzcore</bold> and related
-  RustyMS libraries provide ProForma support, chemical representations,
-  and theoretical fragmentation, with Python bindings for selected
-  components
-  (<xref alt="Schulte et al., n.d." rid="ref-Schulte_mzcore" ref-type="bibr">Schulte
-  et al., n.d.</xref>,
-  <xref alt="2025" rid="ref-schulte-2025" ref-type="bibr">2025</xref>).
-  <bold>pyOpenMS</bold>
-  (<xref alt="Röst et al., 2014" rid="ref-rost-2014" ref-type="bibr">Röst
-  et al., 2014</xref>) exposes a broader mass spectrometry toolkit.
-  Current OpenMS documentation also describes ProForma parsing and
-  conversion
+  et al., 2019</xref>), and <monospace>pyOpenMS</monospace>
   (<xref alt="OpenMS developers, n.d." rid="ref-openms-proforma" ref-type="bibr">OpenMS
-  developers, n.d.</xref>).</p>
-  <p>Peptacular’s contribution is a common, editable ProForma annotation
-  model shared by sequence transformations and chemical analysis in
-  Python. This design allows researchers to inspect and modify
-  annotations directly while using consistent charge, modification, and
-  ambiguity handling across operations. A dedicated package keeps this
-  interface focused on sequence analysis. Optional adapters connect it
-  to Pyteomics, psm_utils
-  (<xref alt="Gabriels et al., 2023" rid="ref-gabriels-2023" ref-type="bibr">Gabriels
-  et al., 2023</xref>), and AlphaBase for their supported
-  representations, with checks for conversion losses. These integrations
-  complement the specialized capabilities of the surrounding
-  ecosystem.</p>
-</sec>
-<sec id="software-design">
-  <title>Software Design</title>
-  <p>Peptacular offers functional and object-oriented APIs.
-  <monospace>ProFormaAnnotation</monospace> objects support inspection,
-  serialization, and chained edits. Many editing methods modify the
-  object by default and accept <monospace>inplace=False</monospace> to
-  return a copy. Functional operations accept strings or annotations and
-  support sequence batches.</p>
-  <p>Execution can be sequential, threaded, or process-based. Automatic
-  functional calls use sequential processing below 1,000 inputs,
-  avoiding worker startup costs for small batches. Larger batches use
-  process-based execution on conventional GIL-enabled Python builds and
-  threads on free-threaded builds. Explicit settings override this
-  selection. Functional calls create temporary pools, while
-  <monospace>iter_batch()</monospace> reuses an executor across chunks
-  within a call and returns ordered results with optional
-  diagnostics.</p>
-  <p>Lazy modification parsing and bounded caches reduce repeated work.
-  Direct residue mass lookups and a scalar path for ordinary precursor
-  mass and m/z avoid unnecessary fragment objects and annotation copies.
-  A composition-based path is used for global isotope labels or on
-  request, while neutral losses are added to the listed modification
-  masses and protons use the CODATA 2018 mass
-  (<xref alt="Tiesinga et al., 2021" rid="ref-tiesinga-2021" ref-type="bibr">Tiesinga
-  et al., 2021</xref>). Both paths account for intrinsic modification
-  charge and electron mass. BRAIN recurrences generate aggregated
-  isotope envelopes with a probability-weighted center mass per nominal
-  isotope peak
-  (<xref alt="Claesen et al., 2012" rid="ref-claesen-2012" ref-type="bibr">Claesen
-  et al., 2012</xref>;
-  <xref alt="Dittwald &amp; Valkenborg, 2014" rid="ref-dittwald-2014" ref-type="bibr">Dittwald
-  &amp; Valkenborg, 2014</xref>). Fine structure is not resolved. A
-  separate averagine
-  (<xref alt="Senko et al., 1995" rid="ref-senko-1995" ref-type="bibr">Senko
-  et al., 1995</xref>) API estimates envelopes from mass alone.</p>
-  <p>Shared reference data are supplied by <bold>Tacular</bold>
-  (<xref alt="P. Garrett, 2026" rid="ref-garrett-2026-tacular" ref-type="bibr">P.
-  Garrett, 2026</xref>), including Unimod
-  (<xref alt="Creasy &amp; Cottrell, 2004" rid="ref-creasy-2004" ref-type="bibr">Creasy
-  &amp; Cottrell, 2004</xref>), PSI-MOD
-  (<xref alt="HUPO Proteomics Standards Initiative, n.d.-a" rid="ref-hupo-psi-mod" ref-type="bibr">HUPO
-  Proteomics Standards Initiative, n.d.-a</xref>), RESID
-  (<xref alt="Protein Information Resource, n.d." rid="ref-resid" ref-type="bibr">Protein
-  Information Resource, n.d.</xref>), XLMOD
-  (<xref alt="HUPO Proteomics Standards Initiative, n.d.-b" rid="ref-hupo-psi-xlmod" ref-type="bibr">HUPO
-  Proteomics Standards Initiative, n.d.-b</xref>), and GNOme
-  (<xref alt="GlyGen, n.d." rid="ref-gnome" ref-type="bibr">GlyGen,
-  n.d.</xref>). Embedded data avoid runtime ontology downloads. Chemical
-  analyses require a resolvable mass or elemental composition, depending
-  on the operation. Unresolved annotations can still be represented,
-  while diagnostics distinguish parsing, validation, and analysis
-  failures.</p>
-  <p>Versioned JSON serialization preserves annotation structure and
-  validates input against a closed set of supported types. FASTA files
-  are read by the separate fastatacular package, whose entry objects,
-  like any object with a <monospace>sequence</monospace> attribute, pass
-  directly to sequence functions. An optional local Model Context
-  Protocol interface exposes the same sequence operations to agent
-  clients. The core package requires Python 3.12 or later and Tacular,
-  with additional dependencies installed only for optional integrations.
-  Type annotations support static analysis. Continuous integration runs
-  tests, linting, type checks, and package builds across Python
-  3.12-3.14 and Linux, macOS, and Windows configurations.</p>
-</sec>
-<sec id="research-impact-statement">
-  <title>Research impact statement</title>
-  <p>Peptacular has been used outside its development group. Malsagova
-  and colleagues used it to match theoretical b- and y-ions, including
-  water and ammonia losses, when presenting peptide identifications from
-  plasma proteomics in a study of exercise intensity
-  (<xref alt="Malsagova et al., 2026, fig. 4" rid="ref-malsagova-2026" ref-type="bibr">Malsagova
-  et al., 2026, fig. 4</xref>). HUPO-PSI also lists Peptacular among
-  Python implementations of ProForma
-  (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
-  Proteomics Standards Initiative, 2026</xref>). Within the authors’
-  software ecosystem, Spxtacular uses Peptacular’s theoretical fragments
-  in spectrum matching and scoring
-  (<xref alt="P. T. Garrett &amp; Yates, 2026" rid="ref-spxtacular-2026" ref-type="bibr">P.
-  T. Garrett &amp; Yates, 2026</xref>). Peptacular has additionally been
-  used by its developers to prepare figures for a proteomics textbook
-  chapter
-  (<xref alt="P. T. Garrett et al., 2025" rid="ref-garrett-2025" ref-type="bibr">P.
-  T. Garrett et al., 2025</xref>).</p>
-</sec>
-<sec id="example-usage">
-  <title>Example Usage</title>
-  <sec id="object-oriented-api">
-    <title>Object-oriented API</title>
-    <code language="python">import peptacular as pt
-
-# Parse a sequence into a ProFormaAnnotation
-peptide: pt.ProFormaAnnotation = pt.parse(&quot;PEM[Oxidation]TIDE&quot;)
-
-# Calculate mass and m/z
-mass: float = peptide.mass() # 849.343
-mz: float = peptide.mz(charge=2) # 425.679
-
-# Chained edits modify the annotation
-print(peptide.set_charge(2).set_peptide_name(&quot;Peptacular&quot;).serialize())
-# (&gt;Peptacular)PEM[Oxidation]TIDE/2</code>
-  </sec>
-  <sec id="functional-api">
-    <title>Functional API</title>
-    <code language="python">import peptacular as pt
-
-peptides = ['[Acetyl]-PEPTIDES', '&lt;13C&gt;ARE', 'SICK/2']
-
-# Calculate mass and m/z for all peptides
-masses: list[float] = pt.mass(peptides) # [928.4026, 388.2384, 451.2454]
-mzs: list[float] = pt.mz(peptides, charge=2) # [465.2086, 195.1265, 225.6227]</code>
-  </sec>
-  <sec id="tabular-workflow">
-    <title>Tabular workflow</title>
-    <code language="python">import peptacular as pt
-import pandas as pd
-
-df = pd.DataFrame(
-    {
-        &quot;seq&quot;: [&quot;PEM[Oxidation]TIDE&quot;, &quot;ACDEFGHIK&quot;, &quot;AS[Phospho]TPEK&quot;],
-    }
-)
-
-df[&quot;mass&quot;] = pt.mass(df[&quot;seq&quot;].tolist())</code>
-  </sec>
-</sec>
-<sec id="notation-support-and-operation-limits">
-  <title>Notation support and operation limits</title>
-  <p><bold>Table 1: Representative ProForma 2.1 notation support and
-  operation limits</bold></p>
+  developers, n.d.</xref>;
+  <xref alt="Röst et al., 2014" rid="ref-rost-2014" ref-type="bibr">Röst
+  et al., 2014</xref>).</p>
   <table-wrap>
+    <caption>
+      <p>Feature coverage of Python packages for peptide and protein
+      sequences at the time of writing. Properties: physicochemical
+      properties such as isoelectric point and hydrophobicity. Isotopes:
+      theoretical isotope distributions. Read: parses but does not
+      write. Partial: can misplace modifications in ProForma sequences.
+      <styled-content id="tabU003Acompare"></styled-content></p>
+    </caption>
     <table>
       <colgroup>
-        <col width="1%" />
-        <col width="32%" />
-        <col width="54%" />
+        <col width="19%" />
+        <col width="12%" />
         <col width="13%" />
+        <col width="14%" />
+        <col width="12%" />
+        <col width="13%" />
+        <col width="16%" />
       </colgroup>
       <thead>
         <tr>
-          <th>S</th>
-          <th>Feature</th>
-          <th>Example</th>
-          <th>§ [Level]</th>
+          <th align="left">Package</th>
+          <th align="center">ProForma</th>
+          <th align="center">Digestion</th>
+          <th align="center">Properties</th>
+          <th align="center">Isotopes</th>
+          <th align="center">Fragments</th>
+          <th align="center">Pure Python</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>Y</td>
-          <td>Amino acids (+UO)</td>
-          <td><monospace>AAHCFKUOT</monospace></td>
-          <td>6.1 [1]</td>
+          <td align="left">Biopython</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">Yes</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
         </tr>
         <tr>
-          <td>Y</td>
-          <td>Unimod names</td>
-          <td><monospace>PEM[Oxidation]AT</monospace></td>
-          <td>6.2.1 [1]</td>
+          <td align="left">psm_utils</td>
+          <td align="center">Yes</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">Yes</td>
         </tr>
         <tr>
-          <td>Y</td>
-          <td>PSI-MOD names</td>
-          <td><monospace>PEM[monohydroxylated residue]AT</monospace></td>
-          <td>6.2.1 [1]</td>
+          <td align="left">spectrum_utils</td>
+          <td align="center">Read</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
         </tr>
         <tr>
-          <td>Y</td>
-          <td>Unimod numbers</td>
-          <td><monospace>PEM[UNIMOD:35]AT</monospace></td>
-          <td>6.2.2 [1]</td>
+          <td align="left">RustyMS</td>
+          <td align="center">Yes</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">No</td>
+          <td align="center">Yes</td>
+          <td align="center">No</td>
         </tr>
         <tr>
-          <td>Y</td>
-          <td>PSI-MOD numbers</td>
-          <td><monospace>PEM[MOD:00425]AT</monospace></td>
-          <td>6.2.2 [1]</td>
+          <td align="left">Pyteomics</td>
+          <td align="center">Yes</td>
+          <td align="center">Partial</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
         </tr>
         <tr>
-          <td>Y</td>
-          <td>Delta masses</td>
-          <td><monospace>PEM[+15.995]AT</monospace></td>
-          <td>6.2.3 [1]</td>
+          <td align="left">pyOpenMS</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">No</td>
         </tr>
         <tr>
-          <td>Y</td>
-          <td>N-terminal modifications</td>
-          <td><monospace>[Carbamyl]-QPEPTIDE</monospace></td>
-          <td>6.3 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>C-terminal modifications</td>
-          <td><monospace>PEPTIDEG-[Methyl]</monospace></td>
-          <td>6.3 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Labile modifications</td>
-          <td><monospace>{Glycan:Hex}EM[U:Oxidation]EV</monospace></td>
-          <td>6.4 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Multiple modifications</td>
-          <td><monospace>MPGNW[Oxidation][Carboxymethyl]PESQE</monospace></td>
-          <td>6.5 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Information tags</td>
-          <td><monospace>ELV[INFO:AnyString]IS</monospace></td>
-          <td>6.6 [1]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Ambiguous amino acids</td>
-          <td><monospace>BZJX</monospace></td>
-          <td>7.1 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Prefixed delta masses</td>
-          <td><monospace>PEM[U:+15.995]AT</monospace></td>
-          <td>7.2 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Mass gap</td>
-          <td><monospace>PEX[+147.035]AT</monospace></td>
-          <td>7.3 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Formulas</td>
-          <td><monospace>PEM[Formula:O]AT</monospace>,
-          <monospace>PEM[Formula:[17O1]]AT</monospace></td>
-          <td>7.4 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Mass with interpretation</td>
-          <td><monospace>PEM[+15.995|Oxidation]AT</monospace></td>
-          <td>7.5 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Unknown mod position</td>
-          <td><monospace>[Oxidation]?PEMAT</monospace></td>
-          <td>7.6.1 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Set of positions</td>
-          <td><monospace>PEP[Oxidation#1]M[#1]AT</monospace></td>
-          <td>7.6.2 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Range of positions</td>
-          <td><monospace>PRT(ESFRMS)[+19.0523]ISK</monospace></td>
-          <td>7.6.3 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Position scores</td>
-          <td><monospace>PEP[Oxidation#1(0.95)]M[#1(0.05)]AT</monospace></td>
-          <td>7.6.4 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Range position scores</td>
-          <td><monospace>(PEP)[Oxidation#1(0.95)]M[#1(0.05)]AT</monospace></td>
-          <td>7.6.5 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Amino acid ambiguity</td>
-          <td><monospace>(?VCH)AT</monospace></td>
-          <td>7.7 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Modification prefixes</td>
-          <td><monospace>PEPM[U:Oxidation]AS[M:O-phospho-L-serine]</monospace></td>
-          <td>7.8 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Labile locations</td>
-          <td><monospace>{Phospho#g1}EMEVS[#g1]</monospace></td>
-          <td>7.9 [2]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>RESID modifications</td>
-          <td><monospace>EM[R:L-methionine sulfone]EM[RESID:AA0251]</monospace></td>
-          <td>8.1 [T]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Names</td>
-          <td><monospace>(&gt;Heavy chain)EVQLVESG</monospace></td>
-          <td>8.2 [T]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>XL-MOD modifications</td>
-          <td><monospace>EVTK[X:DSS]LEK[XLMOD:02001]SEFD</monospace></td>
-          <td>9.1 [X]</td>
-        </tr>
-        <tr>
-          <td>N</td>
-          <td>Cross-linkers (intrachain)</td>
-          <td><monospace>EVTK[X:DSS#XL1]LEK[#XL1]SEFD</monospace></td>
-          <td>9.2.1 [X]</td>
-        </tr>
-        <tr>
-          <td>N</td>
-          <td>Cross-linkers (interchain)</td>
-          <td><monospace>EVTK[X:DSS#XL1]L//EK[#XL1]SEFD</monospace></td>
-          <td>9.2.2 [X]</td>
-        </tr>
-        <tr>
-          <td>N</td>
-          <td>Branches</td>
-          <td><monospace>ED[MOD:00093#BRANCH]//D[#BRANCH]ATR</monospace></td>
-          <td>9.3 [X]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>GNO modifications</td>
-          <td><monospace>NEEYN[GNO:G59626AS]K</monospace></td>
-          <td>10.1 [G]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Glycan compositions</td>
-          <td><monospace>NEEYN[Glycan:Hex5HexNAc4NeuAc1]K</monospace></td>
-          <td>10.2 [G]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Mixed glycan components</td>
-          <td><monospace>N[Glycan:Hex{H2O}{+204.068}]K</monospace></td>
-          <td>10.2 [G]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Charged formulas</td>
-          <td><monospace>SEQUEN[Formula:Zn1:z+2]CE</monospace></td>
-          <td>11.1 [3]</td>
-        </tr>
-        <tr>
-          <td>P</td>
-          <td>Controlling placement</td>
-          <td><monospace>PTI(MERMERME)[+32|Position:E]PTIDE</monospace></td>
-          <td>11.2 [3]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Global isotope</td>
-          <td><monospace>&lt;13C&gt;PEPTIDE</monospace></td>
-          <td>11.3.1 [3]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Fixed modifications</td>
-          <td><monospace>&lt;[Oxidation]@M&gt;ATPEMILTCMGCLK</monospace></td>
-          <td>11.3.2 [3]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Chimeric spectra</td>
-          <td><monospace>NEEYN+SEQUEN</monospace></td>
-          <td>11.4 [3]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Charges</td>
-          <td><monospace>SEQUEN/2</monospace>,
-          <monospace>SEQUEN/[Na:z+1,H:z+1]</monospace></td>
-          <td>11.5 [3]</td>
-        </tr>
-        <tr>
-          <td>Y</td>
-          <td>Ion notation</td>
-          <td><monospace>SEQUEN-[b-type-ion]</monospace></td>
-          <td>11.6 [3]</td>
+          <td align="left">peptacular</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
+          <td align="center">Yes</td>
         </tr>
       </tbody>
     </table>
   </table-wrap>
-  <p><bold>Table 1</bold> summarizes notation handling against the
-  finalized ProForma 2.1 specification
+  <p><monospace>Pyteomics</monospace> and
+  <monospace>pyOpenMS</monospace> come closest.
+  <monospace>Pyteomics</monospace> was designed around its own modX
+  notation, and its digestion functions do not interpret ProForma
+  (<xref alt="Pyteomics developers, n.d." rid="ref-pyteomics-docs" ref-type="bibr">Pyteomics
+  developers, n.d.</xref>). Extending ProForma to every function would
+  mean replacing modX, on which existing code depends.
+  <monospace>pyOpenMS</monospace> covers every feature listed, but it is
+  a large compiled framework that converts ProForma to its own sequence
+  class for digestion. We therefore built a focused, pure-Python library
+  in which all operations share one ProForma annotation.</p>
+</sec>
+<sec id="software-design">
+  <title>Software design</title>
+  <sec id="annotation-model">
+    <title>Annotation model</title>
+    <p>peptacular represents each sequence as a
+    <monospace>ProFormaAnnotation</monospace>, an object that stores the
+    residues together with their modifications, isotope labels, charge
+    state, and other ProForma annotations. All operations share this
+    object, so modifications do not need to be tracked separately from
+    the sequence. An object-oriented interface edits annotations in
+    place and supports method chaining, at the cost of making them
+    mutable and therefore unhashable. A functional interface accepts
+    strings, annotations, or lists of either, which suits tabular data
+    (<xref alt="McKinney, 2010" rid="ref-mckinney-2010" ref-type="bibr">McKinney,
+    2010</xref>). ProForma 2.1 is supported at levels 1 to 3 and in the
+    top-down and glycan extensions, except for cross-linked and branched
+    peptidoforms, which are largely unsupported. Converters import
+    sequences from DIA-NN
+    (<xref alt="Demichev et al., 2020" rid="ref-demichev-2020" ref-type="bibr">Demichev
+    et al., 2020</xref>), MaxQuant
+    (<xref alt="Cox &amp; Mann, 2008" rid="ref-cox-2008" ref-type="bibr">Cox
+    &amp; Mann, 2008</xref>), and Casanovo
+    (<xref alt="Yilmaz et al., 2024" rid="ref-yilmaz-2024" ref-type="bibr">Yilmaz
+    et al., 2024</xref>), and optional adapters exchange annotations
+    with <monospace>Pyteomics</monospace>,
+    <monospace>psm_utils</monospace>, and
+    <monospace>AlphaBase</monospace>
+    (<xref alt="Zeng et al., 2022" rid="ref-zeng-2022" ref-type="bibr">Zeng
+    et al., 2022</xref>).</p>
+  </sec>
+  <sec id="late-resolution">
+    <title>Late resolution</title>
+    <p>Parsing validates syntax only. Modifications are stored as
+    written and resolved when a calculation requires their mass or
+    composition. This design keeps parsing fast and allows unrecognized
+    modifications to be stored, edited, and serialized, but it defers
+    errors to calculation time unless validation is requested during
+    parsing. Reference data are provided by the companion package
+    <monospace>tacular</monospace>
+    (<xref alt="Garrett, 2026" rid="ref-garrett-2026-tacular" ref-type="bibr">Garrett,
+    2026</xref>), which embeds Unimod
+    (<xref alt="Creasy &amp; Cottrell, 2004" rid="ref-creasy-2004" ref-type="bibr">Creasy
+    &amp; Cottrell, 2004</xref>), PSI-MOD
+    (<xref alt="HUPO Proteomics Standards Initiative, n.d.-a" rid="ref-hupo-psi-mod" ref-type="bibr">HUPO
+    Proteomics Standards Initiative, n.d.-a</xref>;
+    <xref alt="Montecchi-Palazzi et al., 2008" rid="ref-montecchi-palazzi-2008" ref-type="bibr">Montecchi-Palazzi
+    et al., 2008</xref>), RESID
+    (<xref alt="Garavelli, 2004" rid="ref-garavelli-2004" ref-type="bibr">Garavelli,
+    2004</xref>), XLMOD
+    (<xref alt="HUPO Proteomics Standards Initiative, n.d.-b" rid="ref-hupo-psi-xlmod" ref-type="bibr">HUPO
+    Proteomics Standards Initiative, n.d.-b</xref>), and GNOme
+    (<xref alt="GlyGen, n.d." rid="ref-gnome" ref-type="bibr">GlyGen,
+    n.d.</xref>). Embedding removes the need for network access and
+    keeps results consistent within a release, although the ontologies
+    are only as current as the installed version.</p>
+  </sec>
+  <sec id="performance">
+    <title>Performance</title>
+    <p>Precursor masses are calculated by summing residue and
+    modification masses directly. The slower composition-based
+    calculation is used only when required, such as for sequences with
+    global isotope labels. Isotope envelopes are calculated with the
+    BRAIN algorithm
+    (<xref alt="Claesen et al., 2012" rid="ref-claesen-2012" ref-type="bibr">Claesen
+    et al., 2012</xref>;
+    <xref alt="Dittwald &amp; Valkenborg, 2014" rid="ref-dittwald-2014" ref-type="bibr">Dittwald
+    &amp; Valkenborg, 2014</xref>), which reports one aggregated peak
+    per nominal mass. Aggregation reduces computation at the cost of
+    isotopic fine structure. Large batches are processed in parallel, by
+    default with threads on free-threaded Python builds and with
+    processes otherwise.</p>
+  </sec>
+  <sec id="ambiguity">
+    <title>Ambiguity</title>
+    <p>Some sequences do not contain enough information for every
+    calculation. In these cases, peptacular raises an error rather than
+    assuming the missing information. A modification of unknown position
+    contributes to the precursor mass, but the sequence cannot be
+    fragmented until a position is selected. Such a sequence can also be
+    expanded into localization isomers, one per candidate residue, to
+    identify the fragment ions that distinguish them. Mass-only
+    modifications have no elemental composition, so isotope envelopes
+    for sequences that carry them must be estimated from mass with an
+    averagine model
+    (<xref alt="Senko et al., 1995" rid="ref-senko-1995" ref-type="bibr">Senko
+    et al., 1995</xref>). Two operations discard information instead of
+    raising an error. Digestion removes modifications of unknown
+    position because they cannot be assigned to a product, and
+    properties such as isoelectric point and hydrophobicity are
+    calculated from the unmodified residues
+    (<xref alt="Biopython contributors, n.d." rid="ref-biopython-protparam" ref-type="bibr">Biopython
+    contributors, n.d.</xref>).</p>
+  </sec>
+</sec>
+<sec id="research-impact-statement">
+  <title>Research impact statement</title>
+  <p>peptacular has been used outside its development group. Malsagova
+  and colleagues used it to match theoretical b- and y-ions, including
+  water and ammonia losses, when presenting peptide identifications from
+  plasma proteomics in a study of exercise intensity
+  (<xref alt="Malsagova et al., 2026, fig. 4" rid="ref-malsagova-2026" ref-type="bibr">Malsagova
+  et al., 2026, fig. 4</xref>). The same group distributes DASMixer, a
+  desktop application that merges de novo sequencing results with
+  library search identifications
+  (<xref alt="Nikolsky &amp; Kaysheva, 2026" rid="ref-nikolsky-2026" ref-type="bibr">Nikolsky
+  &amp; Kaysheva, 2026</xref>). DASMixer uses peptacular to generate
+  theoretical fragment ions and match them to observed peaks when it
+  calculates the fragment ion coverage of an identification. HUPO-PSI
+  also lists peptacular among Python implementations of ProForma
   (<xref alt="HUPO Proteomics Standards Initiative, 2026" rid="ref-proforma-2026" ref-type="bibr">HUPO
-  Proteomics Standards Initiative, 2026</xref>). In column S, Y
-  indicates supported notation, P indicates a preserved annotation whose
-  placement constraints are not applied, and N indicates linked-chain
-  notation that can be represented but is not supported by the analysis
-  operations. Levels 1, 2, and 3 follow the specification, with top-down
-  (T), cross-linking (X), and glycan (G) extensions. Notation support
-  does not imply that every operation is available for every represented
-  sequence.</p>
-  <p>Mass-ambiguous residues B and Z cannot produce a unique mass.
-  Delta-mass tags and bare-mass glycan components lack elemental
-  compositions. Unknown localization and ambiguous intervals restrict
-  fragmentation. Labile modifications contribute to precursor mass but
-  are omitted from fragment ions. Chimeric assignments are handled
-  component-wise through <monospace>parse_chimeric()</monospace>. The
-  structured model and JSON format can represent linked notation, but
-  the analysis APIs do not operate on cross-linked or branched
-  structures. The documentation provides operation-specific limits and
-  examples.</p>
+  Proteomics Standards Initiative, 2026</xref>).</p>
 </sec>
 <sec id="ai-usage-disclosure">
   <title>AI usage disclosure</title>
-  <p>Opus 5 and Fable 5.1 through Claude Code, and Sol and Astra through
-  OpenAI Codex, assisted with code generation, refactoring, tests,
-  debugging, documentation, and manuscript revision. Verification
-  included automated tests, static analysis, execution of manuscript
-  examples, and checks against primary references. The human authors
-  reviewed, edited, and validated all AI-assisted work and made the core
-  design decisions.</p>
-</sec>
-<sec id="availability">
-  <title>Availability</title>
-  <p>Peptacular is distributed through PyPI
-  (<ext-link ext-link-type="uri" xlink:href="https://pypi.org/project/peptacular/">https://pypi.org/project/peptacular/</ext-link>)
-  and available as open-source software on GitHub
-  (<ext-link ext-link-type="uri" xlink:href="https://github.com/tacular-omics/peptacular">https://github.com/tacular-omics/peptacular</ext-link>).
-  Documentation is accessible at
-  <ext-link ext-link-type="uri" xlink:href="https://peptacular.readthedocs.io">https://peptacular.readthedocs.io</ext-link>.
-  The software is released under the MIT license.</p>
+  <p>We used Claude Sonnet 5.5 and Claude Opus 5.5 (Claude Code),
+  GPT-6.2 Astra (ChatGPT and Codex), and Gemini 4 Neon (Antigravity) for
+  code implementation, refactoring, test scaffolding, documentation, and
+  manuscript drafting and editing. We made all architectural and design
+  decisions and reviewed all AI-generated code and text, modifying it
+  where needed. Two checks compare the code with independent references:
+  masses and fragment ions against Pyteomics, and BRAIN isotope
+  envelopes against direct convolution. Property-based tests with
+  Hypothesis
+  (<xref alt="MacIver et al., 2019" rid="ref-maciver-2019" ref-type="bibr">MacIver
+  et al., 2019</xref>) and every docstring example run in the same test
+  suite. We checked each statement in the manuscript against the source
+  code and the cited references.</p>
 </sec>
 <sec id="acknowledgements">
   <title>Acknowledgements</title>
-  <p>This work was supported by the National Institutes of Health under
-  grants R01 AG077046 (Analysis of protein interactions in
-  neurodegenerative disease), R01 MH132570 (Brain-wide mapping of
-  neuronal inhibition by novel inverse activity markers), R01 MH100175
-  (Proteogenetics of Autism Spectrum Disorders), R01 HL165168 (The CFTR
-  Interactome), and U01 AG088679 (Understanding Gene-Environment
-  Interactions in Brain Aging and Alzheimer’s Disease (AD) and
-  AD-Related Dementias (ADRD)).</p>
-  <p>The funders provided financial support only.</p>
-</sec>
-<sec id="competing-interests">
-  <title>Competing interests</title>
-  <p>The authors report no competing interests.</p>
+  <p>We thank Claire Delahunty for reading the manuscript. This work was
+  supported by NIH grants R01 HL165168, R01 AG077046, R01 MH100175, and
+  R01 AG075862 (J.R.Y.) and the Skaggs Graduate School of Chemical and
+  Biological Sciences at Scripps Research (P.T.G.). The funders had no
+  role in designing, implementing, or describing the software.</p>
 </sec>
 </body>
 <back>
 <ref-list>
   <title></title>
-  <ref id="ref-angel-2012">
-    <element-citation publication-type="article-journal">
-      <person-group person-group-type="author">
-        <name><surname>Angel</surname><given-names>Thomas E.</given-names></name>
-        <name><surname>Aryal</surname><given-names>Uma K.</given-names></name>
-        <name><surname>Hengel</surname><given-names>Shawna M.</given-names></name>
-        <name><surname>Baker</surname><given-names>Erin S.</given-names></name>
-        <name><surname>Kelly</surname><given-names>Ryan T.</given-names></name>
-        <name><surname>Robinson</surname><given-names>Errol W.</given-names></name>
-        <name><surname>Smith</surname><given-names>Richard D.</given-names></name>
-      </person-group>
-      <article-title>Mass spectrometry-based proteomics: existing capabilities and future directions</article-title>
-      <source>Chemical Society Reviews</source>
-      <year iso-8601-date="2012-05">2012</year><month>05</month>
-      <volume>41</volume>
-      <issue>10</issue>
-      <uri>https://pmc.ncbi.nlm.nih.gov/articles/PMC3375054/</uri>
-      <pub-id pub-id-type="doi">10.1039/c2cs15331a</pub-id>
-      <fpage>3912</fpage>
-      <lpage>3928</lpage>
-    </element-citation>
-  </ref>
   <ref id="ref-leduc-2022">
     <element-citation publication-type="article-journal">
       <person-group person-group-type="author">
@@ -671,19 +443,26 @@ df[&quot;mass&quot;] = pt.mass(df[&quot;seq&quot;].tolist())</code>
       </person-group>
       <article-title>ProForma 2.1: Proteoform and Peptidoform Notation</article-title>
       <year iso-8601-date="2026-06">2026</year><month>06</month>
+      <date-in-citation content-type="access-date"><year iso-8601-date="2026-12-17">2026</year><month>12</month><day>17</day></date-in-citation>
       <uri>https://www.psidev.info/proforma</uri>
     </element-citation>
   </ref>
-  <ref id="ref-team-2025">
-    <element-citation publication-type="software">
+  <ref id="ref-mckinney-2010">
+    <element-citation publication-type="paper-conference">
       <person-group person-group-type="author">
-        <string-name>The pandas development team</string-name>
+        <name><surname>McKinney</surname><given-names>Wes</given-names></name>
       </person-group>
-      <article-title>pandas-dev/pandas: Pandas</article-title>
-      <publisher-name>Zenodo</publisher-name>
-      <year iso-8601-date="2025-12">2025</year><month>12</month>
-      <uri>https://doi.org/10.5281/zenodo.17992932</uri>
-      <pub-id pub-id-type="doi">10.5281/zenodo.17992932</pub-id>
+      <article-title>Data Structures for Statistical Computing in Python</article-title>
+      <source>Proceedings of the 9th python in science conference</source>
+      <person-group person-group-type="editor">
+        <name><surname>Walt</surname><given-names>Stéfan van der</given-names></name>
+        <name><surname>Millman</surname><given-names>Jarrod</given-names></name>
+      </person-group>
+      <year iso-8601-date="2010">2010</year>
+      <uri>https://doi.org/10.25080/Majora-92bf1922-00a</uri>
+      <pub-id pub-id-type="doi">10.25080/Majora-92bf1922-00a</pub-id>
+      <fpage>56</fpage>
+      <lpage>61</lpage>
     </element-citation>
   </ref>
   <ref id="ref-goloborodko-2013">
@@ -741,7 +520,7 @@ df[&quot;mass&quot;] = pt.mass(df[&quot;seq&quot;].tolist())</code>
       <lpage>1423</lpage>
     </element-citation>
   </ref>
-  <ref id="ref-Schulte_mzcore">
+  <ref id="ref-schulte-mzcore">
     <element-citation publication-type="software">
       <person-group person-group-type="author">
         <name><surname>Schulte</surname><given-names>Douwe</given-names></name>
@@ -802,7 +581,7 @@ df[&quot;mass&quot;] = pt.mass(df[&quot;seq&quot;].tolist())</code>
   <ref id="ref-garrett-2026-tacular">
     <element-citation publication-type="software">
       <person-group person-group-type="author">
-        <name><surname>Garrett</surname><given-names>Patrick</given-names></name>
+        <name><surname>Garrett</surname><given-names>Patrick T.</given-names></name>
       </person-group>
       <article-title>tacular: Proteomics ontology and reference-data lookups in Python</article-title>
       <publisher-name>Zenodo</publisher-name>
@@ -836,16 +615,6 @@ df[&quot;mass&quot;] = pt.mass(df[&quot;seq&quot;].tolist())</code>
       <article-title>PSI-MOD ontology for modified and unmodified amino acid residues</article-title>
       <date-in-citation content-type="access-date"><year iso-8601-date="2026-09-13">2026</year><month>09</month><day>13</day></date-in-citation>
       <uri>https://github.com/HUPO-PSI/psi-mod-CV</uri>
-    </element-citation>
-  </ref>
-  <ref id="ref-resid">
-    <element-citation>
-      <person-group person-group-type="author">
-        <string-name>Protein Information Resource</string-name>
-      </person-group>
-      <article-title>RESID Database</article-title>
-      <date-in-citation content-type="access-date"><year iso-8601-date="2026-09-13">2026</year><month>09</month><day>13</day></date-in-citation>
-      <uri>https://proteininformationresource.org/resid/</uri>
     </element-citation>
   </ref>
   <ref id="ref-hupo-psi-xlmod">
@@ -895,35 +664,6 @@ df[&quot;mass&quot;] = pt.mass(df[&quot;seq&quot;].tolist())</code>
       <pub-id pub-id-type="doi">10.1038/s41598-026-44729-5</pub-id>
       <fpage>14205</fpage>
       <lpage></lpage>
-    </element-citation>
-  </ref>
-  <ref id="ref-spxtacular-2026">
-    <element-citation publication-type="software">
-      <person-group person-group-type="author">
-        <name><surname>Garrett</surname><given-names>Patrick T.</given-names></name>
-        <name><surname>Yates</surname><given-names>John R.</given-names><suffix>III</suffix></name>
-      </person-group>
-      <article-title>Spxtacular</article-title>
-      <year iso-8601-date="2026">2026</year>
-      <date-in-citation content-type="access-date"><year iso-8601-date="2026-09-13">2026</year><month>09</month><day>13</day></date-in-citation>
-      <uri>https://github.com/tacular-omics/spxtacular</uri>
-    </element-citation>
-  </ref>
-  <ref id="ref-garrett-2025">
-    <element-citation publication-type="chapter">
-      <person-group person-group-type="author">
-        <name><surname>Garrett</surname><given-names>Patrick T.</given-names></name>
-        <name><surname>Turner</surname><given-names>Natalie P.</given-names></name>
-        <name><surname>Nakorchevsky</surname><given-names>Alex</given-names></name>
-        <name><surname>Pankow</surname><given-names>Sandra</given-names></name>
-        <name><surname>Yates</surname><given-names>John R.</given-names></name>
-      </person-group>
-      <article-title>Mass spectrometry-based proteomics</article-title>
-      <source>Reference module in life sciences</source>
-      <publisher-name>Elsevier</publisher-name>
-      <year iso-8601-date="2025-01">2025</year><month>01</month>
-      <uri>https://doi.org/10.1016/b978-0-323-99507-8.00013-5</uri>
-      <pub-id pub-id-type="doi">10.1016/b978-0-323-99507-8.00013-5</pub-id>
     </element-citation>
   </ref>
   <ref id="ref-levitsky-2019">
@@ -1032,22 +772,173 @@ df[&quot;mass&quot;] = pt.mass(df[&quot;seq&quot;].tolist())</code>
       <lpage>233</lpage>
     </element-citation>
   </ref>
-  <ref id="ref-tiesinga-2021">
+  <ref id="ref-bittremieux-2023">
     <element-citation publication-type="article-journal">
       <person-group person-group-type="author">
-        <name><surname>Tiesinga</surname><given-names>Eite</given-names></name>
-        <name><surname>Mohr</surname><given-names>Peter J.</given-names></name>
-        <name><surname>Newell</surname><given-names>David B.</given-names></name>
-        <name><surname>Taylor</surname><given-names>Barry N.</given-names></name>
+        <name><surname>Bittremieux</surname><given-names>Wout</given-names></name>
+        <name><surname>Levitsky</surname><given-names>Lev</given-names></name>
+        <name><surname>Pilz</surname><given-names>Matteo</given-names></name>
+        <name><surname>Sachsenberg</surname><given-names>Timo</given-names></name>
+        <name><surname>Huber</surname><given-names>Florian</given-names></name>
+        <name><surname>Wang</surname><given-names>Mingxun</given-names></name>
+        <name><surname>Dorrestein</surname><given-names>Pieter C.</given-names></name>
       </person-group>
-      <article-title>CODATA recommended values of the fundamental physical constants: 2018</article-title>
-      <source>Reviews of Modern Physics</source>
-      <year iso-8601-date="2021">2021</year>
-      <volume>93</volume>
+      <article-title>Unified and Standardized Mass Spectrometry Data Processing in Python Using spectrum_utils</article-title>
+      <source>Journal of Proteome Research</source>
+      <year iso-8601-date="2023">2023</year>
+      <volume>22</volume>
       <issue>2</issue>
-      <uri>https://doi.org/10.1103/RevModPhys.93.025010</uri>
-      <pub-id pub-id-type="doi">10.1103/RevModPhys.93.025010</pub-id>
-      <fpage>025010</fpage>
+      <uri>https://doi.org/10.1021/acs.jproteome.2c00632</uri>
+      <pub-id pub-id-type="doi">10.1021/acs.jproteome.2c00632</pub-id>
+      <fpage>625</fpage>
+      <lpage>631</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-zeng-2022">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Zeng</surname><given-names>Wen-Feng</given-names></name>
+        <name><surname>Zhou</surname><given-names>Xie-Xuan</given-names></name>
+        <name><surname>Willems</surname><given-names>Sander</given-names></name>
+        <name><surname>Ammar</surname><given-names>Constantin</given-names></name>
+        <name><surname>Wahle</surname><given-names>Maria</given-names></name>
+        <name><surname>Bludau</surname><given-names>Isabell</given-names></name>
+        <name><surname>Voytik</surname><given-names>Eugenia</given-names></name>
+        <name><surname>Strauss</surname><given-names>Maximillian T.</given-names></name>
+        <name><surname>Mann</surname><given-names>Matthias</given-names></name>
+      </person-group>
+      <article-title>AlphaPeptDeep: a modular deep learning framework to predict peptide properties for proteomics</article-title>
+      <source>Nature Communications</source>
+      <year iso-8601-date="2022">2022</year>
+      <volume>13</volume>
+      <issue>1</issue>
+      <uri>https://doi.org/10.1038/s41467-022-34904-3</uri>
+      <pub-id pub-id-type="doi">10.1038/s41467-022-34904-3</pub-id>
+      <fpage>7238</fpage>
+      <lpage></lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-montecchi-palazzi-2008">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Montecchi-Palazzi</surname><given-names>Luisa</given-names></name>
+        <name><surname>Beavis</surname><given-names>Ron</given-names></name>
+        <name><surname>Binz</surname><given-names>Pierre-Alain</given-names></name>
+        <name><surname>Chalkley</surname><given-names>Robert J.</given-names></name>
+        <name><surname>Cottrell</surname><given-names>John</given-names></name>
+        <name><surname>Creasy</surname><given-names>David</given-names></name>
+        <name><surname>Shofstahl</surname><given-names>Jim</given-names></name>
+        <name><surname>Seymour</surname><given-names>Sean L.</given-names></name>
+        <name><surname>Garavelli</surname><given-names>John S.</given-names></name>
+      </person-group>
+      <article-title>The PSI-MOD community standard for representation of protein modification data</article-title>
+      <source>Nature Biotechnology</source>
+      <year iso-8601-date="2008">2008</year>
+      <volume>26</volume>
+      <issue>8</issue>
+      <pub-id pub-id-type="doi">10.1038/nbt0808-864</pub-id>
+      <fpage>864</fpage>
+      <lpage>866</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-garavelli-2004">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Garavelli</surname><given-names>John S.</given-names></name>
+      </person-group>
+      <article-title>The RESID Database of Protein Modifications as a resource and annotation tool</article-title>
+      <source>Proteomics</source>
+      <year iso-8601-date="2004">2004</year>
+      <volume>4</volume>
+      <issue>6</issue>
+      <pub-id pub-id-type="doi">10.1002/pmic.200300777</pub-id>
+      <fpage>1527</fpage>
+      <lpage>1533</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-demichev-2020">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Demichev</surname><given-names>Vadim</given-names></name>
+        <name><surname>Messner</surname><given-names>Christoph B.</given-names></name>
+        <name><surname>Vernardis</surname><given-names>Spyros I.</given-names></name>
+        <name><surname>Lilley</surname><given-names>Kathryn S.</given-names></name>
+        <name><surname>Ralser</surname><given-names>Markus</given-names></name>
+      </person-group>
+      <article-title>DIA-NN: neural networks and interference correction enable deep proteome coverage in high throughput</article-title>
+      <source>Nature Methods</source>
+      <year iso-8601-date="2020">2020</year>
+      <volume>17</volume>
+      <issue>1</issue>
+      <pub-id pub-id-type="doi">10.1038/s41592-019-0638-x</pub-id>
+      <fpage>41</fpage>
+      <lpage>44</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-cox-2008">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Cox</surname><given-names>Jürgen</given-names></name>
+        <name><surname>Mann</surname><given-names>Matthias</given-names></name>
+      </person-group>
+      <article-title>MaxQuant enables high peptide identification rates, individualized p.p.b.-range mass accuracies and proteome-wide protein quantification</article-title>
+      <source>Nature Biotechnology</source>
+      <year iso-8601-date="2008">2008</year>
+      <volume>26</volume>
+      <issue>12</issue>
+      <pub-id pub-id-type="doi">10.1038/nbt.1511</pub-id>
+      <fpage>1367</fpage>
+      <lpage>1372</lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-yilmaz-2024">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>Yilmaz</surname><given-names>Melih</given-names></name>
+        <name><surname>Fondrie</surname><given-names>William E.</given-names></name>
+        <name><surname>Bittremieux</surname><given-names>Wout</given-names></name>
+        <name><surname>Melendez</surname><given-names>Carlo F.</given-names></name>
+        <name><surname>Nelson</surname><given-names>Rowan</given-names></name>
+        <name><surname>Ananth</surname><given-names>Varun</given-names></name>
+        <name><surname>Oh</surname><given-names>Sewoong</given-names></name>
+        <name><surname>Noble</surname><given-names>William Stafford</given-names></name>
+      </person-group>
+      <article-title>Sequence-to-sequence translation from mass spectra to peptides with a transformer model</article-title>
+      <source>Nature Communications</source>
+      <year iso-8601-date="2024">2024</year>
+      <volume>15</volume>
+      <pub-id pub-id-type="doi">10.1038/s41467-024-49731-x</pub-id>
+      <fpage>6427</fpage>
+      <lpage></lpage>
+    </element-citation>
+  </ref>
+  <ref id="ref-nikolsky-2026">
+    <element-citation publication-type="software">
+      <person-group person-group-type="author">
+        <name><surname>Nikolsky</surname><given-names>Kirill</given-names></name>
+        <name><surname>Kaysheva</surname><given-names>Anna</given-names></name>
+      </person-group>
+      <article-title>DASMixer</article-title>
+      <publisher-name>Zenodo</publisher-name>
+      <year iso-8601-date="2026">2026</year>
+      <uri>https://doi.org/10.5281/zenodo.23603286</uri>
+      <pub-id pub-id-type="doi">10.5281/zenodo.23603286</pub-id>
+    </element-citation>
+  </ref>
+  <ref id="ref-maciver-2019">
+    <element-citation publication-type="article-journal">
+      <person-group person-group-type="author">
+        <name><surname>MacIver</surname><given-names>David R.</given-names></name>
+        <name><surname>Hatfield-Dodds</surname><given-names>Zac</given-names></name>
+        <string-name>Many Other Contributors</string-name>
+      </person-group>
+      <article-title>Hypothesis: A new approach to property-based testing</article-title>
+      <source>Journal of Open Source Software</source>
+      <year iso-8601-date="2019">2019</year>
+      <volume>4</volume>
+      <issue>43</issue>
+      <pub-id pub-id-type="doi">10.21105/joss.01891</pub-id>
+      <fpage>1891</fpage>
       <lpage></lpage>
     </element-citation>
   </ref>
