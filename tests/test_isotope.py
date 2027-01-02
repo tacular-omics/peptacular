@@ -479,3 +479,83 @@ def test_the_envelope_term_still_discriminates_between_feasible_candidates():
     worse = dict(good)
     worse[next(iter(worse))] = 1
     assert isotope._envelope_error(good, reference) < isotope._envelope_error(worse, reference)
+
+
+# --- stability for elements whose lightest isotope is not dominant ---------------------
+@pytest.mark.parametrize(
+    "sequence",
+    [
+        "PEPTUIDE",
+        "ENLPSLCSUQGLR",
+        "UU",
+        "PEPT[Formula:Fe]IDE" + "PEPTIDE" * 3,
+        "PEPT[Formula:Pt]IDE" + "PEPTIDE" * 3,
+        "PEPK[Formula:GdC16H26N4O8]",
+        "PEPK[Formula:BH2O2]TIDE" + "PEPTIDE" * 4,
+    ],
+)
+def test_non_dominant_lightest_isotope_peptides_match_direct_convolution(sequence: str):
+    observed = pt.isotopic_distribution(sequence)
+    comp = {str(element): int(count) for element, count in pt.comp(sequence).items()}
+    window = observed[-1].neutron_count + 1
+    expected_prob, expected_center = _reference_distribution(comp, window)
+
+    assert len(observed) == window
+    for peak in observed:
+        assert peak.abundance == pytest.approx(expected_prob[peak.neutron_count], rel=1e-11, abs=1e-14)
+        assert peak.mass == pytest.approx(expected_center[peak.neutron_count], rel=1e-12, abs=1e-8)
+
+
+@pytest.mark.parametrize(
+    ("formula", "expected_offsets"),
+    [
+        ({"Se": 1}, [0, 2, 3, 4, 6, 8]),
+        ({"Zn": 1}, [0, 2, 3, 4, 6]),
+        ({"Er": 1}, [0, 2, 4, 5, 6, 8]),
+        ({"Gd": 1}, [0, 2, 3, 4, 5, 6, 8]),
+        ({"Se": 2}, [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16]),
+    ],
+)
+def test_non_dominant_elements_have_no_phantom_peaks_at_isotope_gaps(formula: dict[str, int], expected_offsets: list[int]):
+    observed = brain_isotopic_distribution(formula, min_abundance_threshold=0.0)
+    assert [peak.neutron_count for peak in observed] == expected_offsets
+    expected_prob, expected_center = _reference_distribution(formula, expected_offsets[-1] + 1)
+    for peak in observed:
+        assert peak.abundance == pytest.approx(expected_prob[peak.neutron_count], rel=1e-11, abs=1e-14)
+        assert peak.mass == pytest.approx(expected_center[peak.neutron_count], rel=1e-12, abs=1e-8)
+
+
+def test_all_natural_elements_match_direct_convolution():
+    for symbol in sorted({info.symbol for info in ELEMENT_LOOKUP.values()}):
+        info = ELEMENT_LOOKUP[symbol]
+        offsets = ELEMENT_LOOKUP.get_neutron_offsets_and_abundances(info)
+        masses = ELEMENT_LOOKUP.get_masses_and_abundances(info)
+        if not any(a > 0.0 and ma > 0.0 for (_, a), (_, ma) in zip(offsets, masses, strict=True)):
+            continue
+        for count in (1, 2):
+            formula = {symbol: count}
+            observed = brain_isotopic_distribution(formula, min_abundance_threshold=0.0)
+            window = observed[-1].neutron_count + 1
+            expected_prob, expected_center = _reference_distribution(formula, window)
+            observed_by_offset = {peak.neutron_count: peak for peak in observed}
+            for offset, prob in enumerate(expected_prob):
+                if prob == 0.0:
+                    assert offset not in observed_by_offset
+                else:
+                    peak = observed_by_offset[offset]
+                    assert peak.abundance == pytest.approx(prob, rel=1e-11, abs=1e-14)
+                    assert peak.mass == pytest.approx(expected_center[offset], rel=1e-12, abs=1e-8)
+
+
+def test_extreme_count_and_fixed_isotope_with_non_dominant_element():
+    pt_dist = brain_isotopic_distribution({"Pt": 1000}, max_isotopes=5, min_abundance_threshold=0.0)
+    assert [peak.neutron_count for peak in pt_dist] == [0, 2, 4]
+    assert all(peak.abundance > 0.0 for peak in pt_dist)
+
+    se2 = brain_isotopic_distribution({"Se": 2}, min_abundance_threshold=0.0)
+    shifted = brain_isotopic_distribution({"13C": 10, "Se": 2}, min_abundance_threshold=0.0)
+    c13_shift = 10 * ELEMENT_LOOKUP["13C"].mass
+    assert [p.neutron_count for p in shifted] == [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16]
+    for base_peak, shifted_peak in zip(se2, shifted, strict=True):
+        assert shifted_peak.abundance == pytest.approx(base_peak.abundance, rel=1e-12)
+        assert shifted_peak.mass == pytest.approx(base_peak.mass + c13_shift, abs=1e-9)

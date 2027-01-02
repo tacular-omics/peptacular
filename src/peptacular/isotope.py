@@ -37,6 +37,11 @@ AVERAGINE_RATIOS: Final[dict[ElementInfo, float]] = {
 }
 DEFAULT_MIN_RELATIVE_ABUNDANCE: Final[float] = 0.001
 MAX_ADAPTIVE_ISOTOPES: Final[int] = 4096
+# Minimum root radius guaranteed for elements solved by the Newton-Girard power series.
+# By Rouche's theorem, sum_{k>=1} p_k * r^k < p_0 guarantees every root of P(z) lies outside |z| <= r,
+# so the power-series coefficients decay at least as r^-n. Elements failing this bound (e.g. Se, Fe,
+# B, Zn, Pt, Gd) have roots inside or near the unit circle and are convolved directly without subtraction.
+_BRAIN_STABLE_RADIUS: Final[float] = 2.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,9 +205,89 @@ def _element_pattern(element: str) -> ElementPattern:
     if not entries:
         raise PeptacularError(f"no positive natural isotope abundances are available for {element!r}")
 
+    entries.sort(key=lambda item: item[0])
     total = sum(abundance for _, abundance, _ in entries)
-    minimum_offset = min(offset for offset, _, _ in entries)
+    minimum_offset = entries[0][0]
     return tuple((offset - minimum_offset, abundance / total, mass) for offset, abundance, mass in entries)
+
+
+@lru_cache(maxsize=256)
+def _is_brain_stable(element: str) -> bool:
+    """Return True when Newton-Girard power-series expansion of ``element`` is numerically stable."""
+
+    pattern = _element_pattern(element)
+    if len(pattern) <= 1:
+        return True
+    base_probability = pattern[0][1]
+    if pattern[0][0] != 0 or base_probability <= 0.0:
+        return False
+    return sum(probability * (_BRAIN_STABLE_RADIUS**offset) for offset, probability, _ in pattern if offset > 0) < base_probability
+
+
+def _convolve_pair(
+    p1: list[float],
+    m1: list[float],
+    p2: list[float],
+    m2: list[float],
+    limit: int,
+) -> tuple[list[float], list[float]]:
+    """Convolve two non-negative (probability, mass-moment) polynomial pairs up to ``limit``."""
+
+    out_len = min(limit, len(p1) + len(p2) - 1)
+    p_out = [0.0] * out_len
+    m_out = [0.0] * out_len
+    len2 = len(p2)
+    for i, pi in enumerate(p1):
+        if pi == 0.0:
+            continue
+        mi = m1[i]
+        j_end = min(len2, out_len - i)
+        for j in range(j_end):
+            pj = p2[j]
+            if pj == 0.0:
+                continue
+            idx = i + j
+            p_out[idx] += pi * pj
+            m_out[idx] += mi * pj + pi * m2[j]
+
+    scale = max(p_out) if p_out else 0.0
+    if scale > 0.0 and scale != 1.0:
+        inv = 1.0 / scale
+        p_out = [value * inv for value in p_out]
+        m_out = [value * inv for value in m_out]
+    return p_out, m_out
+
+
+def _element_power_poly(element: str, count: int, limit: int) -> tuple[list[float], list[float]]:
+    """Raise one element's (probability, mass-moment) polynomial to ``count`` via binary exponentiation."""
+
+    pattern = _element_pattern(element)
+    max_offset = max(offset for offset, _, _ in pattern)
+    base_len = min(limit, max_offset + 1)
+    base_p = [0.0] * base_len
+    base_m = [0.0] * base_len
+    for offset, probability, mass in pattern:
+        if offset < base_len:
+            base_p[offset] += probability
+            base_m[offset] += probability * mass
+
+    scale = max(base_p) if base_p else 0.0
+    if scale > 0.0 and scale != 1.0:
+        inv = 1.0 / scale
+        base_p = [value * inv for value in base_p]
+        base_m = [value * inv for value in base_m]
+
+    result_p = [1.0]
+    result_m = [0.0]
+    cur_p, cur_m = base_p, base_m
+    exp = count
+    while exp > 0:
+        if exp & 1:
+            result_p, result_m = _convolve_pair(result_p, result_m, cur_p, cur_m, limit)
+        exp >>= 1
+        if exp:
+            cur_p, cur_m = _convolve_pair(cur_p, cur_m, cur_p, cur_m, limit)
+    return result_p, result_m
 
 
 def _canonical_composition(
@@ -257,9 +342,8 @@ def _element_recurrence_coefficients(element: str, length: int) -> tuple[tuple[f
     return tuple(log_coefficients), tuple(mass_quotient)
 
 
-@lru_cache(maxsize=4096)
-def _brain_coefficients(composition: CompositionSignature, length: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
-    """Calculate relative probabilities and exact center masses."""
+def _brain_recurrence(composition: CompositionSignature, length: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Calculate relative probabilities and exact center masses via the BRAIN Newton-Girard recurrence."""
 
     aggregate_log = [0.0] * length
     aggregate_mass = [0.0] * length
@@ -290,6 +374,39 @@ def _brain_coefficients(composition: CompositionSignature, length: int) -> tuple
         center_masses.append(weighted_mass / probability)
 
     return tuple(distribution), tuple(center_masses)
+
+
+@lru_cache(maxsize=4096)
+def _brain_coefficients(composition: CompositionSignature, length: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Calculate relative probabilities and exact center masses."""
+
+    stable = tuple((element, count) for element, count in composition if _is_brain_stable(element))
+    unstable = tuple((element, count) for element, count in composition if not _is_brain_stable(element))
+    if not unstable:
+        return _brain_recurrence(composition, length)
+
+    if stable:
+        stable_max = sum(count * max(offset for offset, _, _ in _element_pattern(element)) for element, count in stable)
+        stable_dist, stable_centers = _brain_recurrence(stable, min(length, stable_max + 1))
+        scale = max(stable_dist) if stable_dist else 0.0
+        inv = 1.0 / scale if scale > 0.0 and scale != 1.0 else 1.0
+        probabilities = [prob * inv for prob in stable_dist]
+        moments = [prob * center for prob, center in zip(probabilities, stable_centers, strict=True)]
+    else:
+        probabilities = [1.0]
+        moments = [0.0]
+
+    for element, count in unstable:
+        elem_p, elem_m = _element_power_poly(element, count, length)
+        probabilities, moments = _convolve_pair(probabilities, moments, elem_p, elem_m, length)
+
+    if len(probabilities) < length:
+        pad = length - len(probabilities)
+        probabilities.extend([0.0] * pad)
+        moments.extend([0.0] * pad)
+
+    center_masses = tuple(moment / prob if prob > 0.0 else 0.0 for prob, moment in zip(probabilities, moments, strict=True))
+    return tuple(probabilities), center_masses
 
 
 def _distribution_moments(composition: CompositionSignature) -> tuple[float, float, int, int]:
