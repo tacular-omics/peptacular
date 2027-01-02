@@ -293,3 +293,62 @@ class TestUniqueFragments:
         assert counts[0] == 0
         assert counts[1] == 0
         assert counts[2] > 0
+
+
+class TestAmbiguityMassPrecision:
+    """Near-isobaric residues and PTMs must not collapse to truncated integer masses."""
+
+    @pytest.mark.parametrize(
+        ("seq1", "seq2"),
+        [
+            ("PEPQIDE", "PEPKIDE"),  # Q (128.0586) vs K (128.0950), diff 0.0364 Da
+            ("PEPFIDE", "PEPM[Oxidation]IDE"),  # F (147.0684) vs M[Ox] (147.0354), diff 0.0330 Da
+            ("PEPK[Acetyl]IDE", "PEPK[Trimethyl]IDE"),  # +42.0106 vs +42.0470, diff 0.0364 Da
+            ("PEPS[Phospho]IDE", "PEPS[Sulfo]IDE"),  # +79.9663 vs +79.9568, diff 0.0095 Da
+            ("PEPS[+79.0]IDE", "PEPS[Phospho]IDE"),  # 166.0320 vs 166.9984, diff 0.9663 Da
+        ],
+    )
+    def test_near_isobaric_pairs_are_resolved_at_precision_4(self, seq1: str, seq2: str) -> None:
+        a1, a2 = pt.parse(seq1), pt.parse(seq2)
+        groups = group_by_ambiguity([a1, a2], precision=4)
+        assert len(groups) == 2
+        assert unique_fragments([a1, a2], precision=4) == [7, 7]
+
+    def test_precision_parameter_controls_resolution(self) -> None:
+        # Phospho (+79.9663) vs Sulfo (+79.9568) differ by 0.0095 Da: collapsed at 0 decimals
+        # on the full peptide (and at 1 decimal on S alone), resolved at 2-3+ decimals.
+        a1, a2 = pt.parse("PEPS[Phospho]IDE"), pt.parse("PEPS[Sulfo]IDE")
+        assert len(group_by_ambiguity([a1, a2], precision=3)) == 2
+        assert unique_fragments([a1, a2], precision=3) == [7, 7]
+        assert len(group_by_ambiguity([a1, a2], precision=0)) == 1
+        assert unique_fragments([a1, a2], precision=0) == [0, 0]
+
+        s1, s2 = pt.parse("S[Phospho]"), pt.parse("S[Sulfo]")
+        assert len(group_by_ambiguity([s1, s2], precision=1)) == 1
+        assert unique_fragments([s1, s2], precision=1) == [0, 0]
+        assert len(group_by_ambiguity([s1, s2], precision=2)) == 2
+        assert unique_fragments([s1, s2], precision=2) == [1, 1]
+
+    def test_exact_chemical_isobars_stay_grouped_without_per_residue_rounding_drift(self) -> None:
+        # I and L share C6H11NO (113.084064 Da).
+        a_ile, a_leu = pt.parse("PEPIIDE"), pt.parse("PEPLIDE")
+        assert len(group_by_ambiguity([a_ile, a_leu], precision=4)) == 1
+        assert unique_fragments([a_ile, a_leu], precision=4) == [0, 0]
+
+        # GG (2 * 57.021464 Da) and N (114.042927 Da) share C4H6N2O2. Rounding each residue
+        # before accumulating would give 2 * 57.0215 = 114.0430 != 114.0429 at precision=4.
+        a_gg, a_n = pt.parse("PEPGGIDE"), pt.parse("PEPNIDE")
+        groups = group_by_ambiguity([a_gg, a_n], precision=4)
+        assert len(groups) == 1
+        assert unique_fragments([a_gg, a_n], precision=4) == [2, 0]
+
+        # An ambiguous (?GG) interval has the exact same fragment mass set as N.
+        a_ambig_gg = pt.parse("PEP(?GG)IDE")
+        assert len(group_by_ambiguity([a_ambig_gg, a_n], precision=4)) == 1
+        assert unique_fragments([a_ambig_gg, a_n], precision=4) == [0, 0]
+
+    def test_non_integer_precision_raises(self) -> None:
+        with pytest.raises(pt.PeptacularError, match="Precision must be an integer between 0 and 10"):
+            group_by_ambiguity([pt.parse(SEQ)], precision=True)
+        with pytest.raises(pt.PeptacularError, match="Precision must be an integer between 0 and 10"):
+            unique_fragments([pt.parse(SEQ)], precision=1.5)  # type: ignore[arg-type]
