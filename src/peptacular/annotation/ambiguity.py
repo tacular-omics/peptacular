@@ -361,22 +361,28 @@ def _apply_mass_shift(
         annotation.append_interval(mod_interval)
 
 
-def group_by_ambiguity(annotations: Iterable[ProFormaAnnotation], precision: int = 4) -> list[tuple[ProFormaAnnotation, ...]]:
-    annotation_masses: list[tuple[ProFormaAnnotation, set[int]]] = []
+def _fragment_mass_keys(annotation: ProFormaAnnotation, mult: int) -> set[int]:
+    """Return integer-scaled neutral prefix and suffix fragment masses rounded to ``1 / mult`` Da.
 
-    if precision < 0 or precision > 10:
+    Raw residue masses are accumulated before rounding so exact chemical isobars such as
+    ``GG`` and ``N`` (both ``C4H6N2O2``, 114.042927 Da) do not diverge by per-residue rounding.
+    """
+    elements = annotation.split()
+    masses = [element.mass(ion_type=IonType.NEUTRAL) for element in elements]
+    forward_masses = (round(mass * mult) for mass in itertools.accumulate(masses))
+    reverse_masses = (round(mass * mult) for mass in itertools.accumulate(reversed(masses)))
+    return set(forward_masses) | set(reverse_masses)
+
+
+def _validate_precision(precision: int) -> int:
+    if isinstance(precision, bool) or not isinstance(precision, int) or precision < 0 or precision > 10:
         raise PeptacularError(f"Precision must be an integer between 0 and 10, got {precision}")
+    return 10**precision
 
-    mult = 10**precision
 
-    for annotation in annotations:
-        elements = annotation.split()
-        masses = [int(round(element.mass(ion_type=IonType.NEUTRAL), precision)) * mult for element in elements]
-        forward_masses = [mass for mass in itertools.accumulate(masses)]
-        reverse_masses = [mass for mass in itertools.accumulate(reversed(masses))]
-        unique_masses = set(forward_masses) | set(reverse_masses)
-        # print(annotation.serialize(), sorted(list(map(int, unique_masses))))
-        annotation_masses.append((annotation, unique_masses))
+def group_by_ambiguity(annotations: Iterable[ProFormaAnnotation], precision: int = 4) -> list[tuple[ProFormaAnnotation, ...]]:
+    mult = _validate_precision(precision)
+    annotation_masses = [(annotation, _fragment_mass_keys(annotation, mult)) for annotation in annotations]
 
     # sort annotations by length of unique masses (descending)
     annotation_masses.sort(key=lambda x: len(x[1]), reverse=True)
@@ -413,21 +419,8 @@ def group_by_ambiguity(annotations: Iterable[ProFormaAnnotation], precision: int
 
 
 def unique_fragments(annotations: Iterable[ProFormaAnnotation], precision: int = 4) -> list[int]:
-    annotation_masses: list[tuple[ProFormaAnnotation, set[int]]] = []
-
-    if precision < 0 or precision > 10:
-        raise PeptacularError(f"Precision must be an integer between 0 and 10, got {precision}")
-
-    mult = 10**precision
-
-    for annotation in annotations:
-        elements = annotation.split()
-        masses = [int(round(element.mass(ion_type=IonType.NEUTRAL), precision)) * mult for element in elements]
-        forward_masses = [mass for mass in itertools.accumulate(masses)]
-        reverse_masses = [mass for mass in itertools.accumulate(reversed(masses))]
-        unique_masses = set(forward_masses) | set(reverse_masses)
-        # print(annotation.serialize(), sorted(list(map(int, unique_masses))))
-        annotation_masses.append((annotation, unique_masses))
+    mult = _validate_precision(precision)
+    annotation_masses = [(annotation, _fragment_mass_keys(annotation, mult)) for annotation in annotations]
 
     # Second pass: find globally unique masses for each annotation
     results: list[tuple[ProFormaAnnotation, int]] = []
